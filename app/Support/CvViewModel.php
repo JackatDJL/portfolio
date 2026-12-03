@@ -43,9 +43,12 @@ final class CvViewModel
             'about' => $this->plainText($resolved['sections']['about']['value']),
             'knowledge' => (array) $resolved['sections']['knowledge']['value'],
             'soft_skills' => (array) $resolved['sections']['soft_skills']['value'],
-            'experience' => $this->collection('experience'),
-            'education' => $this->collection('education'),
-            'projects' => $this->entryReferences($resolved['sections']['projects']['value']),
+            'selected_roles' => $resolved['selected_roles'] ?? [],
+            'experience' => empty($resolved['selected_roles']) ? $this->collection('experience') : [],
+            'education' => isset($resolved['selected_education'])
+                ? $this->entryReferences($resolved['selected_education'])
+                : $this->collection('education'),
+            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], ! empty($resolved['selected_roles'])),
             'publications' => $this->entryReferences($resolved['sections']['publications']['value']),
             'milestones' => $this->milestones($resolved['sections']['milestones']['value']),
             'print' => $resolved['print'],
@@ -131,14 +134,14 @@ final class CvViewModel
             ->map(fn (Entry $entry) => $this->entry($entry))->values()->all();
     }
 
-    private function entryReferences(mixed $references): array
+    private function entryReferences(mixed $references, bool $internshipSummary = false): array
     {
         $references = is_array($references) ? $references : ($references ? [$references] : []);
 
         return collect($references)
             ->map(fn ($reference) => $reference instanceof Entry ? $reference : Entries::find((string) $reference))
             ->filter(fn ($entry) => $entry instanceof Entry && $entry->published())
-            ->map(fn (Entry $entry) => $this->entry($entry))
+            ->map(fn (Entry $entry) => $this->entry($entry, $internshipSummary))
             ->values()->all();
     }
 
@@ -178,14 +181,14 @@ final class CvViewModel
         return $relations;
     }
 
-    private function entry(Entry $entry): array
+    private function entry(Entry $entry, bool $internshipSummary = false): array
     {
         return [
             'title' => (string) $entry->value('title', ''),
             'programme' => (string) $entry->value('programme', ''),
             'organisation' => (string) $entry->value('organisation', ''),
             'period' => $this->period($entry),
-            'summary' => (string) $entry->value('summary', ''),
+            'summary' => (string) (($internshipSummary ? $entry->value('internship_summary') : null) ?: $entry->value('summary', '')),
             'url' => rtrim((string) config('cv.canonical_base_url'), '/').$entry->url(),
             'type' => ucfirst((string) ($entry->value('publication_type') ?? '')),
         ];

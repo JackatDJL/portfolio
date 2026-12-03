@@ -83,6 +83,10 @@ final class CvProfileContentResolver
                 'profile_image' => $this->augmentedValue($site, 'profile_image'),
                 'profile_image_path' => $site->value('profile_image'),
             ],
+            'selected_education' => $sourceMode !== 'custom' && $template?->value('selected_education')
+                ? $this->publicEntries($template->value('selected_education'), 'education')
+                : null,
+            'selected_roles' => $sourceMode !== 'custom' ? ($template?->value('selected_roles') ?? []) : [],
             'sections' => $sections,
             'interactive_timeline' => $timelineEnabled,
             'timeline_start_year' => (int) $cv->value('timeline_start_year', now()->year),
@@ -190,7 +194,7 @@ final class CvProfileContentResolver
                     return $entry->collectionHandle() === 'publications';
                 }
 
-                return $entry->collectionHandle() === 'cv_milestones';
+                return $entry->collectionHandle() === ($handle === 'education' ? 'education' : 'cv_milestones');
             })
             ->values()
             ->all();

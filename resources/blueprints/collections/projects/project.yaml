@@ -20,6 +20,11 @@ tabs:
               placeholder: 'Dieses Projekt ist ein x, weil x war ein Problem. X wollte ich so lösen...'
               type: textarea
               display: Zusammenfassung
+          -
+            handle: internship_summary
+            field:
+              type: textarea
+              display: Kurzbeschreibung für Praktikums-CVs
   sidebar:
     display: Sidebar
     sections:
