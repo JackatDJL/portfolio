@@ -48,7 +48,7 @@
                     {{ if cv_resolved:public_identity:location }}<p><span class="cv-contact__label">Standort</span>{{ cv_resolved:public_identity:location }}</p>{{ /if }}
                 </address>
             </section>
-            {{ if cv_resolved:sections:about:display }}
+            {{ if cv_resolved:sections:about:display && !cv_resolved:selected_roles }}
             <section class="cv-support__section cv-support__about" aria-labelledby="cv-about-title">
                 <h2 id="cv-about-title">Über mich</h2>
                 <div class="prose-site cv-about">{{ cv_resolved:sections:about:display }}</div>
@@ -81,6 +81,15 @@
             </section>
         </aside>
         <div class="cv-document__career">
+            {{ if cv_resolved:selected_roles }}
+                {{ if cv_resolved:sections:about:display }}
+                <section class="cv-section"><h2>Kurzprofil</h2><div class="prose-site cv-about">{{ cv_resolved:sections:about:display }}</div></section>
+                {{ /if }}
+                {{ partial:cv/projects }}
+                <section class="cv-section"><h2>Verantwortung</h2>
+                    {{ cv_resolved:selected_roles }}<article class="cv-record"><div class="cv-record__content"><h3>{{ title }}</h3><p>{{ organisation }}</p><p>{{ summary }}</p></div></article>{{ /cv_resolved:selected_roles }}
+                </section>
+            {{ else }}
             <section class="cv-section cv-section--timeline" aria-labelledby="cv-experience-title">
                 <div class="cv-section__heading"><h2 id="cv-experience-title">Erfahrung</h2></div>
                 <div class="cv-records cv-records--thread" data-cv-thread>
@@ -89,17 +98,18 @@
                     {{ /collection:experience }}
                 </div>
             </section>
+            {{ /if }}
             <section class="cv-section cv-section--timeline" aria-labelledby="cv-education-title">
                 <div class="cv-section__heading"><h2 id="cv-education-title">Bildung</h2></div>
                 <div class="cv-records cv-records--thread" data-cv-thread>
-                    {{ collection:education sort="started_at:desc" }}
-                    <article class="cv-record cv-record--education"><div class="cv-record__content"><h3><a class="related-reference related-reference--text" href="{{ cv_navigation:link :url="url" }}" data-related-reference>{{ partial:components/link-title :title="programme ?? title" size="md" }}</a></h3><p class="cv-record__organisation">{{ title }}</p>{{ if summary }}<p class="cv-record__summary">{{ summary }}</p>{{ /if }}</div><div class="cv-record__context"><div class="cv-period">{{ partial:cv/period }}</div></div></article>
-                    {{ /collection:education }}
+                    {{ if cv_resolved:selected_education !== null }}
+                        {{ cv_resolved:selected_education }}{{ partial:cv/education }}{{ /cv_resolved:selected_education }}
+                    {{ else }}
+                        {{ collection:education sort="started_at:desc" }}{{ partial:cv/education }}{{ /collection:education }}
+                    {{ /if }}
                 </div>
             </section>
-            {{ if cv_resolved:sections:projects:display }}<section class="cv-section cv-section--projects" aria-labelledby="cv-projects-title"><div class="cv-section__heading"><h2 id="cv-projects-title">Projekte</h2></div><div class="cv-records">
-                {{ cv_resolved:sections:projects:display }}{{ partial:cv/reference }}{{ /cv_resolved:sections:projects:display }}
-            </div></section>{{ /if }}
+            {{ unless cv_resolved:selected_roles }}{{ partial:cv/projects }}{{ /unless }}
             {{ if cv_resolved:sections:publications:display }}<section class="cv-section" aria-labelledby="cv-publications-title"><div class="cv-section__heading"><h2 id="cv-publications-title">Veröffentlichungen</h2></div><div class="cv-records">
                 {{ cv_resolved:sections:publications:display }}{{ partial:cv/reference }}{{ /cv_resolved:sections:publications:display }}
             </div></section>{{ /if }}
