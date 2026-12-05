@@ -56,7 +56,7 @@ final class CvViewModel
             'milestones' => $this->milestones($resolved['sections']['milestones']['value']),
             'print' => $resolved['print'],
         ];
-        foreach (['experience', 'education', 'projects', 'publications'] as $section) {
+        foreach (['experience', 'education', 'projects', 'publications', 'additional_experience'] as $section) {
             foreach ($model[$section] as &$item) {
                 $item['url'] = CvNavigation::detailUrl($item['url'], '/cv'.(! empty($profile['slug']) ? '/'.$profile['slug'] : ''));
             }
@@ -98,7 +98,7 @@ final class CvViewModel
         $token = $grant['token'] ?? null;
         $cv['canonical_url'] = rtrim((string) config('cv.canonical_base_url'), '/').$returnPath;
         $cv['interactive_url'] = $publicCvPath === null ? null : $cv['canonical_url'].($token ? '#cv='.$token : '');
-        foreach (['experience', 'education', 'projects', 'publications'] as $section) {
+        foreach (['experience', 'education', 'projects', 'publications', 'additional_experience'] as $section) {
             foreach ($cv[$section] as &$item) {
                 $item['url'] = preg_replace('/\?cv_return=.*$/', '', $item['url']);
                 if ($publicCvPath !== null) {

@@ -93,21 +93,21 @@ class InternshipCvTest extends TestCase
 
                 $pdfRaw = $this->pdfRawText($path);
                 $pdf = preg_replace('/\s+/u', ' ', $pdfRaw);
+                $experiencePdf = $this->pdfSectionText($pdfRaw, 'Erfahrung', 'Bildung');
+                $educationPdf = $this->pdfSectionText($pdfRaw, 'Bildung', 'Projekte');
                 foreach (['Erfahrung', 'Hauptentwickler und Maintainer für volt.link', 'Volt Europa', 'Auf Europa-Ebene entwickle und warte ich die Infrastruktur von volt.link.', 'Bildung', ...$educationTitles, 'Projekte', ...$projectTitles] as $phrase) {
                     $this->assertStringContainsString($phrase, $pdf);
                 }
                 foreach ($experienceTitles as $title) {
-                    $this->assertStringContainsString($title, $pdf);
-                    $this->assertGreaterThan($this->pdfHeadingPosition($pdfRaw, 'Erfahrung'), strpos($pdf, $title));
-                    $this->assertLessThan($this->pdfHeadingPosition($pdfRaw, 'Bildung'), strpos($pdf, $title));
+                    $this->assertStringContainsString($title, $experiencePdf, 'Every existing experience entry should remain in the PDF experience section.');
                 }
                 foreach ($educationTitles as $title) {
-                    $this->assertGreaterThan($this->pdfHeadingPosition($pdfRaw, 'Bildung'), strpos($pdf, $title));
-                    $this->assertLessThan($this->pdfHeadingPosition($pdfRaw, 'Projekte'), strpos($pdf, $title));
+                    $this->assertStringContainsString($title, $educationPdf, 'Every existing education entry should appear in the PDF education section.');
                 }
+                $this->assertStringContainsString('Hauptentwickler und Maintainer für volt.link', $experiencePdf);
+                $this->assertSequenceInOrder($educationPdf, $educationTitles);
                 $this->assertLessThan($this->pdfHeadingPosition($pdfRaw, 'Bildung'), $this->pdfHeadingPosition($pdfRaw, 'Erfahrung'));
                 $this->assertLessThan($this->pdfHeadingPosition($pdfRaw, 'Projekte'), $this->pdfHeadingPosition($pdfRaw, 'Bildung'));
-                $this->assertLessThan(strpos($pdf, 'Bildung'), strpos($pdf, 'Hauptentwickler und Maintainer für volt.link'));
                 $this->assertSequenceInOrder($pdf, $projectTitles);
                 $this->assertSame($authorized, str_contains($pdf, $email));
                 $this->assertStringNotContainsString('prtop', $pdf);
@@ -171,6 +171,18 @@ class InternshipCvTest extends TestCase
         $this->assertNotEmpty($match[0] ?? null, 'Expected standalone PDF heading '.$heading.'.');
 
         return $match[0][1];
+    }
+
+    private function pdfSectionText(string $text, string $heading, string $nextHeading): string
+    {
+        $headingPosition = $this->pdfHeadingPosition($text, $heading);
+        $headingOffset = strpos($text, $heading, $headingPosition);
+        $this->assertNotFalse($headingOffset, 'Expected PDF heading '.$heading.' inside its section boundary.');
+        $sectionStart = $headingOffset + strlen($heading);
+        $sectionEnd = $this->pdfHeadingPosition($text, $nextHeading);
+        $section = substr($text, $sectionStart, $sectionEnd - $sectionStart);
+
+        return preg_replace('/\s+/u', ' ', $section) ?? '';
     }
 
     private function assertSequenceInOrder(string $text, array $phrases): void

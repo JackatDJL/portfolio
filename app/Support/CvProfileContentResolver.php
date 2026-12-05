@@ -86,7 +86,9 @@ final class CvProfileContentResolver
             'selected_education' => $sourceMode !== 'custom' && $template?->value('selected_education')
                 ? $this->publicEntries($template->value('selected_education'), 'education')
                 : null,
-            'additional_experience' => $sourceMode !== 'custom' ? ($template?->value('additional_experience') ?? []) : [],
+            'additional_experience' => $sourceMode !== 'custom'
+                ? $this->additionalExperience($template?->value('additional_experience') ?? [])
+                : [],
             'sections' => $sections,
             'interactive_timeline' => $timelineEnabled,
             'timeline_start_year' => (int) $cv->value('timeline_start_year', now()->year),
@@ -175,6 +177,32 @@ final class CvProfileContentResolver
             'value' => $value ?? [],
             'display' => empty($display) ? null : $display,
         ];
+    }
+
+    private function additionalExperience(mixed $items): array
+    {
+        if (! is_array($items)) {
+            return [];
+        }
+
+        return array_values(array_map(function ($item) {
+            if (! is_array($item)) {
+                return $item;
+            }
+
+            $url = $item['url'] ?? '';
+            if (is_string($url) && str_starts_with($url, 'entry::')) {
+                $entry = Entries::find(substr($url, strlen('entry::')));
+                $entryUrl = $entry instanceof Entry && $entry->published() ? $entry->url() : null;
+                $url = is_string($entryUrl) && $entryUrl !== ''
+                    ? rtrim((string) config('cv.canonical_base_url'), '/').$entryUrl
+                    : '';
+            }
+
+            $item['url'] = is_string($url) ? $url : '';
+
+            return $item;
+        }, $items));
     }
 
     private function publicEntries(mixed $references, string $handle): array

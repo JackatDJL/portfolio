@@ -61,6 +61,52 @@ class CvProfileResolutionTest extends TestCase
         }
     }
 
+    public function test_template_additional_experience_resolves_internal_links_and_preserves_external_urls(): void
+    {
+        $suffix = bin2hex(random_bytes(5));
+        $templateSlug = 'resolver-links-template-'.$suffix;
+        $profileSlug = 'resolver-links-profile-'.$suffix;
+        $destination = Entry::query()->where('collection', 'experience')->where('published', true)->first();
+        $this->assertNotNull($destination, 'The fixture needs a published experience entry as an internal link target.');
+
+        $template = Entry::make()->collection('cv_profile_templates')->slug($templateSlug)->published(true)->data([
+            'title' => 'Linked experience template '.$suffix,
+            'additional_experience' => [
+                ['title' => 'Internal linked role '.$suffix, 'organisation' => 'Internal test organisation', 'url' => 'entry::'.$destination->id()],
+                ['title' => 'External linked role '.$suffix, 'organisation' => 'External test organisation', 'url' => 'https://example.test/role'],
+                ['title' => 'Unlinked role '.$suffix, 'organisation' => 'Unlinked test organisation'],
+            ],
+        ]);
+        $template->save();
+        $profile = Entry::make()->collection('cv_profiles')->slug($profileSlug)->published(true)->data([
+            'title' => 'Linked experience profile '.$suffix,
+            'source_mode' => 'template_only',
+            'content_template' => $template->id(),
+        ]);
+        $profile->save();
+
+        try {
+            $expectedInternalUrl = rtrim((string) config('cv.canonical_base_url'), '/').$destination->url();
+            $resolved = app(CvProfileContentResolver::class)->resolve($profileSlug);
+            $viewModel = app(CvViewModel::class)->make($profileSlug, resolved: $resolved);
+
+            $this->assertSame($expectedInternalUrl, $resolved['additional_experience'][0]['url']);
+            $this->assertSame('https://example.test/role', $resolved['additional_experience'][1]['url']);
+            $this->assertSame('', $resolved['additional_experience'][2]['url']);
+            $this->assertStringStartsWith($expectedInternalUrl, $viewModel['additional_experience'][0]['url']);
+            $this->assertSame('https://example.test/role', $viewModel['additional_experience'][1]['url']);
+            $this->assertSame('', $viewModel['additional_experience'][2]['url']);
+
+            $html = $this->get('/cv/'.$profileSlug)->assertOk()->getContent();
+            $this->assertStringContainsString($expectedInternalUrl, $html);
+            $this->assertStringContainsString('https://example.test/role', $html);
+            $this->get('/cv/'.$profileSlug.'/pdf')->assertOk();
+        } finally {
+            Entry::delete($profile);
+            Entry::delete($template);
+        }
+    }
+
     public function test_custom_profiles_inherit_defaults_and_public_identity_comes_from_site(): void
     {
         $resolver = app(CvProfileContentResolver::class);
