@@ -86,7 +86,7 @@ final class CvProfileContentResolver
             'selected_education' => $sourceMode !== 'custom' && $template?->value('selected_education')
                 ? $this->publicEntries($template->value('selected_education'), 'education')
                 : null,
-            'selected_roles' => $sourceMode !== 'custom' ? ($template?->value('selected_roles') ?? []) : [],
+            'additional_experience' => $sourceMode !== 'custom' ? ($template?->value('additional_experience') ?? []) : [],
             'sections' => $sections,
             'interactive_timeline' => $timelineEnabled,
             'timeline_start_year' => (int) $cv->value('timeline_start_year', now()->year),

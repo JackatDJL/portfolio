@@ -73,7 +73,7 @@ $v = function ($value) use ($u) {
 \sidevalue{ {{ $e($cv['location']) }} }
 @if(!empty($cv['interactive_url']))\sidebarhead{Interaktiver Lebenslauf}
 \sidevalue{\begingroup\fontsize{8.6}{11}\selectfont\bfseries\cvurl{ {{ $u($cv['interactive_url']) }} }{ {{ $v($cv['interactive_url']) }} }\endgroup}@endif
-@if($cv['about'] && empty($cv['selected_roles']))\vspace{2mm}{\color{rule}\rule{\linewidth}{.4pt}}\par\sidebarhead{Über mich}\sidevalue{ {{ $e($cv['about']) }} }@endif
+@if($cv['about'] && empty($cv['additional_experience']))\vspace{2mm}{\color{rule}\rule{\linewidth}{.4pt}}\par\sidebarhead{Über mich}\sidevalue{ {{ $e($cv['about']) }} }@endif
 @foreach($cv['knowledge'] as $group)\vspace{1.2mm}\sidebarhead{ {{ $e(mb_strtoupper($group['category'] ?? '')) }} }@foreach(($group['items'] ?? []) as $item)\sidevalue{\textbf{ {{ $e($item['label'] ?? '') }} }@if(!empty($item['context']))\\{\scriptsize {{ $e($item['context']) }} }@endif}@endforeach @endforeach
 @if($cv['soft_skills'])\sidebarhead{Soft Skills}
 @foreach($cv['soft_skills'] as $item)\sidevalue{\textbf{ {{ $e($item['label'] ?? '') }} }@if(!empty($item['context']))\\ {{ $e($item['context']) }}@endif }@endforeach
@@ -84,26 +84,13 @@ $v = function ($value) use ($u) {
 @if($cv['contact']['codeberg'])\sidevalue{\cvoutlink{ {{ $u($cv['contact']['codeberg']) }} }{Codeberg}}@endif
 @foreach($cv['contact']['social_links'] as $link)\sidevalue{\cvoutlink{ {{ $u($link['url']) }} }{ {{ $e($link['label']) }} }}@endforeach
 \switchcolumn
-@if(!empty($cv['selected_roles']))
-@if($cv['about'])\sectiontitle{Kurzprofil}
-{{ $e($cv['about']) }}\par
-@endif
-@include('latex.cv-projects')
-\sectiontitle{Verantwortung}
-@foreach($cv['selected_roles'] as $role)
-\textbf{ {{ $e($role['title']) }} }\par
-{{ $e($role['organisation'] ?? '') }}\par
-{{ $e($role['summary'] ?? '') }}\par\vspace{3mm}
-@endforeach
-@else
+@if(!empty($cv['additional_experience']) && $cv['about'])\begingroup\fontsize{9.5}{12}\selectfont\color{muted}\raggedright {{ $e($cv['about']) }}\par\endgroup\vspace{2mm}@endif
 \sectiontitle{Erfahrung}
+@foreach($cv['additional_experience'] as $item)\entry{ {{ $e($item['title']) }} }{ {{ $e($item['period'] ?? '') }} }{ {{ $e($item['organisation'] ?? '') }} }{ {{ $u($item['url'] ?? '') }} }{ {{ $e($item['summary'] ?? '') }} }@endforeach
 @foreach($cv['experience'] as $item)\entry{ {{ $e($item['title']) }} }{ {{ $e($item['period']) }} }{ {{ $e($item['organisation']) }} }{ {{ $u($item['url']) }} }{ {{ $e($item['summary']) }} }@endforeach
-@endif
 \sectiontitle{Bildung}
 @foreach($cv['education'] as $item)\entry{ {{ $e($item['programme'] ?: $item['title']) }} }{ {{ $e($item['period']) }} }{ {{ $e($item['title']) }} }{ {{ $u($item['url']) }} }{ {{ $e($item['summary']) }} }@endforeach
-@if(empty($cv['selected_roles']))
 @include('latex.cv-projects')
-@endif
 @if($cv['publications'])\sectiontitle{Veröffentlichungen}
 @foreach($cv['publications'] as $item)\entry{ {{ $e($item['title']) }} }{ {{ $e($item['period']) }} }{ {{ $e($item['type']) }} }{ {{ $u($item['url']) }} }{}@endforeach
 @endif

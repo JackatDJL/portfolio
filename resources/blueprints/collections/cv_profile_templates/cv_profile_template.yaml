@@ -57,16 +57,18 @@ tabs:
         fields:
           - handle: selected_education
             field: { type: entries, collections: [education], display: Bildungsstationen, instructions: "Leer lassen für die vollständige Schullaufbahn." }
-          - handle: selected_roles
+          - handle: additional_experience
             field:
               type: grid
-              display: Ausgewählte Verantwortung
-              instructions: 'Gefüllte Zeilen ersetzen die vollständige Erfahrungsliste und stellen das Profil vor den Projekten dar.'
+              display: Ergänzende Erfahrung
+              instructions: 'Diese Einträge ergänzen die vollständige Erfahrungsliste und erscheinen im regulären Abschnitt Erfahrung.'
               fields:
                 - handle: title
                   field: { type: text, display: Rolle, validate: [required] }
                 - handle: organisation
                   field: { type: text, display: Organisation }
+                - handle: url
+                  field: { type: link, display: Link }
                 - handle: summary
                   field: { type: textarea, display: Beschreibung }
           - handle: projects

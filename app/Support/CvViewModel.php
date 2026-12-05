@@ -43,12 +43,15 @@ final class CvViewModel
             'about' => $this->plainText($resolved['sections']['about']['value']),
             'knowledge' => (array) $resolved['sections']['knowledge']['value'],
             'soft_skills' => (array) $resolved['sections']['soft_skills']['value'],
-            'selected_roles' => $resolved['selected_roles'] ?? [],
-            'experience' => empty($resolved['selected_roles']) ? $this->collection('experience') : [],
+            'additional_experience' => array_values(array_filter(
+                (array) ($resolved['additional_experience'] ?? []),
+                fn ($item) => is_array($item) && trim((string) ($item['title'] ?? '')) !== '',
+            )),
+            'experience' => $this->collection('experience'),
             'education' => isset($resolved['selected_education'])
                 ? $this->entryReferences($resolved['selected_education'])
                 : $this->collection('education'),
-            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], ! empty($resolved['selected_roles'])),
+            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], ! empty($resolved['additional_experience'])),
             'publications' => $this->entryReferences($resolved['sections']['publications']['value']),
             'milestones' => $this->milestones($resolved['sections']['milestones']['value']),
             'print' => $resolved['print'],
