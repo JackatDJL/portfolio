@@ -4,7 +4,7 @@
         <div class="education-hero__content detail-container">
             <a class="btn btn-ghost experience-hero__back" href="{{ cv_navigation }}">← Lebenslauf</a>
             <h1>{{ title }}</h1>
-            <div class="education-hero__period"><p>{{ organisation }}</p><p>{{ partial:cv/period detailed="true" }}</p></div>
+            <div class="education-hero__period"><p>{{ organisation }}</p>{{ if started_at || ended_at || period_label }}<p>{{ partial:cv/period detailed="true" }}</p>{{ /if }}</div>
             {{ if summary }}<p class="education-hero__summary">{{ summary }}</p>{{ /if }}
         </div>
     </header>
@@ -14,7 +14,7 @@
             {{ partial:components/context-rail }}
                 {{ partial:components/table-of-contents variant="rail" label="Auf dieser Seite" aria_label="Inhalt dieser Erfahrung" }}
                 <dl class="project-meta">
-                    {{ partial:detail/meta-group label="Zeitraum" }}<p class="cv-period">{{ partial:cv/period detailed="true" }}</p>{{ /partial:detail/meta-group }}
+                    {{ if started_at || ended_at || period_label }}{{ partial:detail/meta-group label="Zeitraum" }}<p class="cv-period">{{ partial:cv/period detailed="true" }}</p>{{ /partial:detail/meta-group }}{{ /if }}
                     {{ partial:detail/meta-group label="Organisation" }}<p>{{ organisation }}</p>{{ /partial:detail/meta-group }}
                     {{ if topics }}{{ partial:detail/meta-group label="Themen" }}<div class="flex flex-wrap gap-2">{{ topics }}{{ partial:components/chip :label="title" classes="chip-topic" }}{{ /topics }}</div>{{ /partial:detail/meta-group }}{{ /if }}
                     {{ if projects }}{{ partial:detail/meta-group label="Projekte" }}{{ projects }}{{ if published && project_status != 'confidential' }}{{ partial:components/related-reference inline="true" }}{{ /if }}{{ /projects }}{{ /partial:detail/meta-group }}{{ /if }}

@@ -9,6 +9,7 @@ on:
       - 'resources/fonts/**'
       - 'resources/application-fonts/**'
       - 'resources/views/latex/**'
+      - 'resources/views/experience/show.antlers.html'
       - 'resources/blueprints/collections/applications/**'
       - 'resources/blueprints/globals/**'
       - 'resources/views/partials/cv/**'
@@ -22,6 +23,12 @@ on:
       - 'scripts/render-private-signature-evidence.php'
       - 'scripts/application-signatures.py'
       - 'tests/**'
+      - 'content/collections/cv_profiles/**'
+      - 'content/collections/cv_profile_templates/**'
+      - 'content/collections/education/**'
+      - 'content/collections/experience/**'
+      - 'content/collections/projects/**'
+      - 'content/globals/jacks-portfolio/cv.yaml'
       - 'requirements-pdf.txt'
       - 'composer.*'
       - '.github/workflows/application-pdf.yml'
@@ -67,7 +74,7 @@ jobs:
           bun install --frozen-lockfile
           bun run build
       - name: Run application PDF integration tests
-        run: php artisan test --compact --filter='ApplicationPdfWorkflowTest|ApplicationManagementTest|ApplicationSignatureWorkflowTest|ApplicationHandwrittenSignatureTest|PrivateCvSignatureTest|CvNavigationTest'
+        run: php artisan test --compact --filter='ApplicationPdfWorkflowTest|ApplicationManagementTest|ApplicationSignatureWorkflowTest|ApplicationHandwrittenSignatureTest|PrivateCvSignatureTest|CvNavigationTest|CvProfileResolutionTest|InternshipCvTest'
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
       - name: Run handwritten signature CP browser regression
