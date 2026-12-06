@@ -13,16 +13,13 @@
         "php": "~8.3.36 || ~8.4.27 || ^8.5.12",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-        "spatie/fork": "^1.2",
         "statamic/cms": "^6.0",
         "statamic/ssg": "^4.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "fruitcake/laravel-debugbar": "^4.0",
-        "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
-        "laravel/sail": "^1.41",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "phpunit/phpunit": "^12.5.12",
