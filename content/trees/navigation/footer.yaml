@@ -1,1 +1,13 @@
-{}
+tree:
+  -
+    id: b81cf0b7-6aa6-4a14-9dcf-48ff877b2b18
+    title: Über
+    url: /about
+  -
+    id: 1442acd0-3fcf-4752-a17c-86c7a61e0385
+    title: Kontakt
+    url: /contact
+  -
+    id: 2d2db05c-8900-4b3b-b9f8-24241cbb5d13
+    title: Datenschutz
+    url: /privacy

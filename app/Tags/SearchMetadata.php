@@ -4,6 +4,7 @@ namespace App\Tags;
 
 use App\Support\SearchPath;
 use App\Support\SocialLinks;
+use Statamic\Facades\Asset;
 use Statamic\Facades\AssetContainer;
 use Statamic\Facades\GlobalSet;
 use Statamic\Fields\Value;
@@ -58,8 +59,10 @@ class SearchMetadata extends Tags
         $site['schema_same_as'] = $this->listValue($seo['schema_same_as'] ?? []);
         $site['person_topics'] = $this->listValue($seo['person_topics'] ?? []);
         $site['person_job_title'] = $this->plainValue($seo['person_job_title'] ?? null);
+        $keywords = $path === '/' ? implode(', ', array_unique(array_filter($site['person_topics']))) : '';
 
         $tags = [
+            $keywords !== '' ? '<meta name="keywords" content="'.e($keywords).'">' : '',
             $description !== '' ? '<meta name="description" content="'.e($description).'">' : '',
             '<link rel="canonical" href="'.e($canonical).'">',
             '<meta name="robots" content="'.($noindex ? 'noindex, nofollow' : 'index, follow').'">',
@@ -154,7 +157,7 @@ class SearchMetadata extends Tags
 
         $reference = trim($image);
         if (str_contains($reference, '::')) {
-            $asset = \Statamic\Facades\Asset::find($reference);
+            $asset = Asset::find($reference);
 
             return is_object($asset) ? $asset : null;
         }
@@ -253,6 +256,7 @@ class SearchMetadata extends Tags
 
             if ($segment === '..') {
                 array_pop($normalized);
+
                 continue;
             }
 
