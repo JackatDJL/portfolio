@@ -60,6 +60,18 @@ final class CvProfileContentResolver
             },
         };
 
+        $additionalExperience = $sourceMode !== 'custom'
+            ? $this->publicEntries($template?->value('additional_experience') ?? [], 'experience')
+            : [];
+        $internshipMode = $sourceMode !== 'custom' && (bool) $template?->value('internship_mode', false);
+        $additionalExperienceIds = array_map(static fn (Entry $entry): string => $entry->id(), $additionalExperience);
+        $experience = Entries::query()->where('collection', 'experience')->where('published', true)->get()
+            ->reject(fn (Entry $entry) => (bool) $entry->value('profile_only', false)
+                || in_array($entry->id(), $additionalExperienceIds, true))
+            ->sortByDesc(fn (Entry $entry) => (string) $entry->value('started_at'))
+            ->values()
+            ->all();
+
         return [
             'source_mode' => $sourceMode,
             'profile' => $profile ? [
@@ -83,6 +95,12 @@ final class CvProfileContentResolver
                 'profile_image' => $this->augmentedValue($site, 'profile_image'),
                 'profile_image_path' => $site->value('profile_image'),
             ],
+            'selected_education' => $sourceMode !== 'custom' && $template?->value('selected_education')
+                ? $this->publicEntries($template->value('selected_education'), 'education')
+                : null,
+            'experience' => $experience,
+            'additional_experience' => $additionalExperience,
+            'internship_mode' => $internshipMode,
             'sections' => $sections,
             'interactive_timeline' => $timelineEnabled,
             'timeline_start_year' => (int) $cv->value('timeline_start_year', now()->year),
@@ -189,8 +207,11 @@ final class CvProfileContentResolver
                 if ($handle === 'publications') {
                     return $entry->collectionHandle() === 'publications';
                 }
+                if ($handle === 'experience') {
+                    return $entry->collectionHandle() === 'experience';
+                }
 
-                return $entry->collectionHandle() === 'cv_milestones';
+                return $entry->collectionHandle() === ($handle === 'education' ? 'education' : 'cv_milestones');
             })
             ->values()
             ->all();

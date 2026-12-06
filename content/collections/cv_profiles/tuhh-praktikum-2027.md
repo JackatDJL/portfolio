@@ -5,7 +5,7 @@ title: 'TUHH Praktikum 2027'
 recipient_name: 'Technische Universität Hamburg'
 application_year: 2027
 source_mode: template_only
-content_template: cd302a12-3865-4123-a4b6-dfa11abb8969
+content_template: b1d40071-4f87-40e9-afd8-bb6b70ee27bf
 interactive_timeline: show
 updated_by: 7098a585-4701-4963-95aa-52c0d85d3e7d
 updated_at: 1794426620

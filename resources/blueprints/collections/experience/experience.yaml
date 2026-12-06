@@ -26,6 +26,13 @@ tabs:
               type: textarea
               display: Zusammenfassung
           -
+            handle: profile_only
+            field:
+              type: toggle
+              display: 'Nur in ausgewählten Bewerbungs-CVs anzeigen'
+              instructions: 'Bleibt als Experience-Seite erreichbar, erscheint aber nicht automatisch in der allgemeinen CV-Erfahrungsliste.'
+              default: false
+          -
             handle: started_at
             field:
               type: date

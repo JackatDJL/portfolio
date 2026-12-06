@@ -55,6 +55,20 @@ tabs:
         display: Auswahl
         instructions: 'Wähle die Inhalte, die zu diesem Schwerpunkt passen.'
         fields:
+          - handle: selected_education
+            field: { type: entries, collections: [education], display: Bildungsstationen, instructions: "Leer lassen für die vollständige Schullaufbahn." }
+          - handle: additional_experience
+            field:
+              type: entries
+              collections: [experience]
+              display: Ergänzende Erfahrung
+              instructions: 'Wähle veröffentlichte Erfahrungseinträge. Sie verlinken immer intern auf ihre eigene Experience-Seite.'
+          - handle: internship_mode
+            field:
+              type: toggle
+              display: Praktikumsdarstellung
+              instructions: 'Zeigt den Einstieg kompakt über der Erfahrung und nutzt Praktikums-Kurzbeschreibungen für Projekte.'
+              default: false
           - handle: projects
             field: { type: entries, collections: [projects], display: Projekte }
           - handle: publications

@@ -43,14 +43,18 @@ final class CvViewModel
             'about' => $this->plainText($resolved['sections']['about']['value']),
             'knowledge' => (array) $resolved['sections']['knowledge']['value'],
             'soft_skills' => (array) $resolved['sections']['soft_skills']['value'],
-            'experience' => $this->collection('experience'),
-            'education' => $this->collection('education'),
-            'projects' => $this->entryReferences($resolved['sections']['projects']['value']),
+            'additional_experience' => $this->entryReferences($resolved['additional_experience'] ?? []),
+            'experience' => $this->entryReferences($resolved['experience'] ?? $this->collection('experience')),
+            'internship_mode' => (bool) ($resolved['internship_mode'] ?? false),
+            'education' => isset($resolved['selected_education'])
+                ? $this->entryReferences($resolved['selected_education'])
+                : $this->collection('education'),
+            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], (bool) ($resolved['internship_mode'] ?? false)),
             'publications' => $this->entryReferences($resolved['sections']['publications']['value']),
             'milestones' => $this->milestones($resolved['sections']['milestones']['value']),
             'print' => $resolved['print'],
         ];
-        foreach (['experience', 'education', 'projects', 'publications'] as $section) {
+        foreach (['experience', 'education', 'projects', 'publications', 'additional_experience'] as $section) {
             foreach ($model[$section] as &$item) {
                 $item['url'] = CvNavigation::detailUrl($item['url'], '/cv'.(! empty($profile['slug']) ? '/'.$profile['slug'] : ''));
             }
@@ -92,7 +96,7 @@ final class CvViewModel
         $token = $grant['token'] ?? null;
         $cv['canonical_url'] = rtrim((string) config('cv.canonical_base_url'), '/').$returnPath;
         $cv['interactive_url'] = $publicCvPath === null ? null : $cv['canonical_url'].($token ? '#cv='.$token : '');
-        foreach (['experience', 'education', 'projects', 'publications'] as $section) {
+        foreach (['experience', 'education', 'projects', 'publications', 'additional_experience'] as $section) {
             foreach ($cv[$section] as &$item) {
                 $item['url'] = preg_replace('/\?cv_return=.*$/', '', $item['url']);
                 if ($publicCvPath !== null) {
@@ -127,18 +131,19 @@ final class CvViewModel
     private function collection(string $handle): array
     {
         return Entries::query()->where('collection', $handle)->where('published', true)->get()
+            ->filter(fn (Entry $entry) => $handle !== 'experience' || ! (bool) $entry->value('profile_only', false))
             ->sortByDesc(fn (Entry $entry) => (string) $entry->value('started_at'))
             ->map(fn (Entry $entry) => $this->entry($entry))->values()->all();
     }
 
-    private function entryReferences(mixed $references): array
+    private function entryReferences(mixed $references, bool $internshipSummary = false): array
     {
         $references = is_array($references) ? $references : ($references ? [$references] : []);
 
         return collect($references)
             ->map(fn ($reference) => $reference instanceof Entry ? $reference : Entries::find((string) $reference))
             ->filter(fn ($entry) => $entry instanceof Entry && $entry->published())
-            ->map(fn (Entry $entry) => $this->entry($entry))
+            ->map(fn (Entry $entry) => $this->entry($entry, $internshipSummary))
             ->values()->all();
     }
 
@@ -178,14 +183,14 @@ final class CvViewModel
         return $relations;
     }
 
-    private function entry(Entry $entry): array
+    private function entry(Entry $entry, bool $internshipSummary = false): array
     {
         return [
             'title' => (string) $entry->value('title', ''),
             'programme' => (string) $entry->value('programme', ''),
             'organisation' => (string) $entry->value('organisation', ''),
             'period' => $this->period($entry),
-            'summary' => (string) $entry->value('summary', ''),
+            'summary' => (string) (($internshipSummary ? $entry->value('internship_summary') : null) ?: $entry->value('summary', '')),
             'url' => rtrim((string) config('cv.canonical_base_url'), '/').$entry->url(),
             'type' => ucfirst((string) ($entry->value('publication_type') ?? '')),
         ];
@@ -199,7 +204,9 @@ final class CvViewModel
         $start = $entry->value('started_at');
         $end = $entry->value('ended_at');
         if (! $start) {
-            return $entry->date()?->format('m/Y') ?? '';
+            return $end
+                ? Carbon::parse($end)->format('m/Y')
+                : ($entry->date()?->format('m/Y') ?? '');
         }
 
         return Carbon::parse($start)->format('m/Y').' – '.($end ? Carbon::parse($end)->format('m/Y') : 'heute');
