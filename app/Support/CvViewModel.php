@@ -43,10 +43,7 @@ final class CvViewModel
             'about' => $this->plainText($resolved['sections']['about']['value']),
             'knowledge' => (array) $resolved['sections']['knowledge']['value'],
             'soft_skills' => (array) $resolved['sections']['soft_skills']['value'],
-            'additional_experience' => array_values(array_filter(
-                (array) ($resolved['additional_experience'] ?? []),
-                fn ($item) => is_array($item) && trim((string) ($item['title'] ?? '')) !== '',
-            )),
+            'additional_experience' => $this->entryReferences($resolved['additional_experience'] ?? []),
             'experience' => $this->collection('experience'),
             'education' => isset($resolved['selected_education'])
                 ? $this->entryReferences($resolved['selected_education'])
@@ -133,6 +130,7 @@ final class CvViewModel
     private function collection(string $handle): array
     {
         return Entries::query()->where('collection', $handle)->where('published', true)->get()
+            ->filter(fn (Entry $entry) => $handle !== 'experience' || ! (bool) $entry->value('profile_only', false))
             ->sortByDesc(fn (Entry $entry) => (string) $entry->value('started_at'))
             ->map(fn (Entry $entry) => $this->entry($entry))->values()->all();
     }

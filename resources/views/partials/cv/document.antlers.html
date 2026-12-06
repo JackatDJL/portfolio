@@ -89,7 +89,7 @@
                 <div class="cv-records cv-records--thread" data-cv-thread>
                     {{ cv_resolved:additional_experience }}{{ partial:cv/additional-experience }}{{ /cv_resolved:additional_experience }}
                     {{ collection:experience sort="started_at:desc" }}
-                    {{ partial:cv/experience }}
+                    {{ if !profile_only }}{{ partial:cv/experience }}{{ /if }}
                     {{ /collection:experience }}
                 </div>
             </section>

@@ -14,10 +14,7 @@ knowledge:
       - label: Laravel und Statamic
       - label: Git
 additional_experience:
-  - title: Hauptentwickler und Maintainer für volt.link
-    organisation: Volt Europa
-    url: 'https://volt.link'
-    summary: 'Auf Europa-Ebene entwickle und warte ich die Infrastruktur von volt.link. Kurzlinks und QR-Codes auf Volt-Plakaten und Flyern führen darüber zu ihren Zielseiten.'
+  - 5446678c-032a-4fb6-91cb-fd83bf5227ab
 projects:
   - d09a38cd-d1db-45a8-aad9-1c66c6d1900a
   - 7242f0d4-c5c8-405c-a548-bac27066c533

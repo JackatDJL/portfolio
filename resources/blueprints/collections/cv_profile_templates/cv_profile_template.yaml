@@ -59,18 +59,10 @@ tabs:
             field: { type: entries, collections: [education], display: Bildungsstationen, instructions: "Leer lassen für die vollständige Schullaufbahn." }
           - handle: additional_experience
             field:
-              type: grid
+              type: entries
+              collections: [experience]
               display: Ergänzende Erfahrung
-              instructions: 'Diese Einträge ergänzen die vollständige Erfahrungsliste und erscheinen im regulären Abschnitt Erfahrung.'
-              fields:
-                - handle: title
-                  field: { type: text, display: Rolle, validate: [required] }
-                - handle: organisation
-                  field: { type: text, display: Organisation }
-                - handle: url
-                  field: { type: link, display: Link }
-                - handle: summary
-                  field: { type: textarea, display: Beschreibung }
+              instructions: 'Wähle veröffentlichte Erfahrungseinträge. Sie verlinken immer intern auf ihre eigene Experience-Seite.'
           - handle: projects
             field: { type: entries, collections: [projects], display: Projekte }
           - handle: publications

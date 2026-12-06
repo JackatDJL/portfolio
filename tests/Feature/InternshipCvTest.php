@@ -69,6 +69,13 @@ class InternshipCvTest extends TestCase
             $this->assertNotEmpty($roleMatch[1] ?? null, 'volt.link should use the existing experience record layout.');
             $this->assertStringContainsString('cv-record__content', $roleMatch[1]);
             $this->assertStringNotContainsString('cv-record__context', $roleMatch[1], 'The role has no date, so no date column should render.');
+            preg_match('~<a[^>]+href="([^"]+)"~', $roleMatch[1], $roleLinkMatch);
+            $roleHref = html_entity_decode($roleLinkMatch[1] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $this->assertStringContainsString('/cv/exp/volt-link-hauptentwicklung-und-infrastruktur', $roleHref);
+            $this->assertStringNotContainsString('https://volt.link', $roleHref);
+            $this->get('/cv/exp/volt-link-hauptentwicklung-und-infrastruktur')
+                ->assertOk()
+                ->assertSee('Hauptentwickler und Maintainer für volt.link');
 
             foreach ([...$educationTitles, ...$experienceTitles, ...$projectTitles] as $title) {
                 $this->assertStringContainsString($title, $plainHtml);
@@ -127,21 +134,22 @@ class InternshipCvTest extends TestCase
         $this->assertLessThan(strpos($html, 'id="cv-education-title"'), strpos($html, 'id="cv-experience-title"'));
         $this->assertLessThan(strpos($html, 'id="cv-projects-title"'), strpos($html, 'id="cv-education-title"'));
 
-        foreach ([...$this->publishedTitles('experience'), ...$this->publishedTitles('education')] as $title) {
+        foreach ([...$this->publishedTitles('experience', excludeProfileOnly: true), ...$this->publishedTitles('education')] as $title) {
             $this->assertStringContainsString($title, $plainHtml);
         }
 
         $pdfRaw = $this->pdfRawText('/cv');
         $pdf = preg_replace('/\s+/u', ' ', $pdfRaw);
-        foreach (['Erfahrung', 'Bildung', 'Projekte', ...$this->publishedTitles('experience'), ...$this->publishedTitles('education')] as $phrase) {
+        foreach (['Erfahrung', 'Bildung', 'Projekte', ...$this->publishedTitles('experience', excludeProfileOnly: true), ...$this->publishedTitles('education')] as $phrase) {
             $this->assertStringContainsString($phrase, $pdf);
         }
         $this->assertLessThan($this->pdfHeadingPosition($pdfRaw, 'Projekte'), $this->pdfHeadingPosition($pdfRaw, 'Bildung'));
     }
 
-    private function publishedTitles(string $collection, ?string $preferredField = null): array
+    private function publishedTitles(string $collection, ?string $preferredField = null, bool $excludeProfileOnly = false): array
     {
         return Entries::query()->where('collection', $collection)->where('published', true)->get()
+            ->filter(fn ($entry) => ! $excludeProfileOnly || $collection !== 'experience' || ! (bool) $entry->value('profile_only', false))
             ->sortByDesc(fn ($entry) => (string) $entry->value('started_at'))
             ->map(fn ($entry) => trim((string) ($preferredField ? ($entry->value($preferredField) ?: $entry->value('title')) : $entry->value('title'))))
             ->filter()->values()->all();

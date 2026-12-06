@@ -87,7 +87,7 @@ final class CvProfileContentResolver
                 ? $this->publicEntries($template->value('selected_education'), 'education')
                 : null,
             'additional_experience' => $sourceMode !== 'custom'
-                ? $this->additionalExperience($template?->value('additional_experience') ?? [])
+                ? $this->publicEntries($template?->value('additional_experience') ?? [], 'experience')
                 : [],
             'sections' => $sections,
             'interactive_timeline' => $timelineEnabled,
@@ -179,32 +179,6 @@ final class CvProfileContentResolver
         ];
     }
 
-    private function additionalExperience(mixed $items): array
-    {
-        if (! is_array($items)) {
-            return [];
-        }
-
-        return array_values(array_map(function ($item) {
-            if (! is_array($item)) {
-                return $item;
-            }
-
-            $url = $item['url'] ?? '';
-            if (is_string($url) && str_starts_with($url, 'entry::')) {
-                $entry = Entries::find(substr($url, strlen('entry::')));
-                $entryUrl = $entry instanceof Entry && $entry->published() ? $entry->url() : null;
-                $url = is_string($entryUrl) && $entryUrl !== ''
-                    ? rtrim((string) config('cv.canonical_base_url'), '/').$entryUrl
-                    : '';
-            }
-
-            $item['url'] = is_string($url) ? $url : '';
-
-            return $item;
-        }, $items));
-    }
-
     private function publicEntries(mixed $references, string $handle): array
     {
         $references = is_array($references) ? $references : ($references ? [$references] : []);
@@ -220,6 +194,9 @@ final class CvProfileContentResolver
                 }
                 if ($handle === 'publications') {
                     return $entry->collectionHandle() === 'publications';
+                }
+                if ($handle === 'experience') {
+                    return $entry->collectionHandle() === 'experience';
                 }
 
                 return $entry->collectionHandle() === ($handle === 'education' ? 'education' : 'cv_milestones');

@@ -61,7 +61,7 @@ class CvProfileResolutionTest extends TestCase
         }
     }
 
-    public function test_template_additional_experience_resolves_internal_links_and_preserves_external_urls(): void
+    public function test_template_additional_experience_only_resolves_internal_experience_pages(): void
     {
         $suffix = bin2hex(random_bytes(5));
         $templateSlug = 'resolver-links-template-'.$suffix;
@@ -71,11 +71,7 @@ class CvProfileResolutionTest extends TestCase
 
         $template = Entry::make()->collection('cv_profile_templates')->slug($templateSlug)->published(true)->data([
             'title' => 'Linked experience template '.$suffix,
-            'additional_experience' => [
-                ['title' => 'Internal linked role '.$suffix, 'organisation' => 'Internal test organisation', 'url' => 'entry::'.$destination->id()],
-                ['title' => 'External linked role '.$suffix, 'organisation' => 'External test organisation', 'url' => 'https://example.test/role'],
-                ['title' => 'Unlinked role '.$suffix, 'organisation' => 'Unlinked test organisation'],
-            ],
+            'additional_experience' => [$destination->id()],
         ]);
         $template->save();
         $profile = Entry::make()->collection('cv_profiles')->slug($profileSlug)->published(true)->data([
@@ -90,16 +86,13 @@ class CvProfileResolutionTest extends TestCase
             $resolved = app(CvProfileContentResolver::class)->resolve($profileSlug);
             $viewModel = app(CvViewModel::class)->make($profileSlug, resolved: $resolved);
 
-            $this->assertSame($expectedInternalUrl, $resolved['additional_experience'][0]['url']);
-            $this->assertSame('https://example.test/role', $resolved['additional_experience'][1]['url']);
-            $this->assertSame('', $resolved['additional_experience'][2]['url']);
+            $this->assertSame($destination->id(), $resolved['additional_experience'][0]->id());
             $this->assertStringStartsWith($expectedInternalUrl, $viewModel['additional_experience'][0]['url']);
-            $this->assertSame('https://example.test/role', $viewModel['additional_experience'][1]['url']);
-            $this->assertSame('', $viewModel['additional_experience'][2]['url']);
+            $this->assertSame($destination->value('title'), $viewModel['additional_experience'][0]['title']);
 
             $html = $this->get('/cv/'.$profileSlug)->assertOk()->getContent();
-            $this->assertStringContainsString($expectedInternalUrl, $html);
-            $this->assertStringContainsString('https://example.test/role', $html);
+            $this->assertStringContainsString('/cv/exp/'.$destination->slug(), $html);
+            $this->assertStringNotContainsString('https://example.test/role', $html);
             $this->get('/cv/'.$profileSlug.'/pdf')->assertOk();
         } finally {
             Entry::delete($profile);
