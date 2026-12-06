@@ -48,7 +48,7 @@
                     {{ if cv_resolved:public_identity:location }}<p><span class="cv-contact__label">Standort</span>{{ cv_resolved:public_identity:location }}</p>{{ /if }}
                 </address>
             </section>
-            {{ if cv_resolved:sections:about:display && !cv_resolved:additional_experience }}
+            {{ if cv_resolved:sections:about:display && !cv_resolved:internship_mode }}
             <section class="cv-support__section cv-support__about" aria-labelledby="cv-about-title">
                 <h2 id="cv-about-title">Über mich</h2>
                 <div class="prose-site cv-about">{{ cv_resolved:sections:about:display }}</div>
@@ -81,16 +81,14 @@
             </section>
         </aside>
         <div class="cv-document__career">
-            {{ if cv_resolved:additional_experience && cv_resolved:sections:about:display }}
+            {{ if cv_resolved:internship_mode && cv_resolved:sections:about:display }}
             <div class="cv-profile-intro cv-about">{{ cv_resolved:sections:about:display }}</div>
             {{ /if }}
             <section class="cv-section cv-section--timeline" aria-labelledby="cv-experience-title">
                 <div class="cv-section__heading"><h2 id="cv-experience-title">Erfahrung</h2></div>
                 <div class="cv-records cv-records--thread" data-cv-thread>
-                    {{ cv_resolved:additional_experience }}{{ partial:cv/additional-experience }}{{ /cv_resolved:additional_experience }}
-                    {{ collection:experience sort="started_at:desc" }}
-                    {{ if !profile_only }}{{ partial:cv/experience }}{{ /if }}
-                    {{ /collection:experience }}
+                    {{ cv_resolved:additional_experience }}{{ partial:cv/experience }}{{ /cv_resolved:additional_experience }}
+                    {{ cv_resolved:experience }}{{ partial:cv/experience }}{{ /cv_resolved:experience }}
                 </div>
             </section>
             <section class="cv-section cv-section--timeline" aria-labelledby="cv-education-title">

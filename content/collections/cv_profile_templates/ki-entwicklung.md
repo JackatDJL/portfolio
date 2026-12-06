@@ -14,6 +14,7 @@ knowledge:
       - label: Versionskontrolle mit Git
 additional_experience:
   - 5446678c-032a-4fb6-91cb-fd83bf5227ab
+internship_mode: true
 projects:
   - 7242f0d4-c5c8-405c-a548-bac27066c533
   - d09a38cd-d1db-45a8-aad9-1c66c6d1900a

@@ -44,11 +44,12 @@ final class CvViewModel
             'knowledge' => (array) $resolved['sections']['knowledge']['value'],
             'soft_skills' => (array) $resolved['sections']['soft_skills']['value'],
             'additional_experience' => $this->entryReferences($resolved['additional_experience'] ?? []),
-            'experience' => $this->collection('experience'),
+            'experience' => $this->entryReferences($resolved['experience'] ?? $this->collection('experience')),
+            'internship_mode' => (bool) ($resolved['internship_mode'] ?? false),
             'education' => isset($resolved['selected_education'])
                 ? $this->entryReferences($resolved['selected_education'])
                 : $this->collection('education'),
-            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], ! empty($resolved['additional_experience'])),
+            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], (bool) ($resolved['internship_mode'] ?? false)),
             'publications' => $this->entryReferences($resolved['sections']['publications']['value']),
             'milestones' => $this->milestones($resolved['sections']['milestones']['value']),
             'print' => $resolved['print'],
@@ -203,7 +204,9 @@ final class CvViewModel
         $start = $entry->value('started_at');
         $end = $entry->value('ended_at');
         if (! $start) {
-            return $entry->date()?->format('m/Y') ?? '';
+            return $end
+                ? Carbon::parse($end)->format('m/Y')
+                : ($entry->date()?->format('m/Y') ?? '');
         }
 
         return Carbon::parse($start)->format('m/Y').' – '.($end ? Carbon::parse($end)->format('m/Y') : 'heute');

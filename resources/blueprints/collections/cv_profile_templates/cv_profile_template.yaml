@@ -63,6 +63,12 @@ tabs:
               collections: [experience]
               display: Ergänzende Erfahrung
               instructions: 'Wähle veröffentlichte Erfahrungseinträge. Sie verlinken immer intern auf ihre eigene Experience-Seite.'
+          - handle: internship_mode
+            field:
+              type: toggle
+              display: Praktikumsdarstellung
+              instructions: 'Zeigt den Einstieg kompakt über der Erfahrung und nutzt Praktikums-Kurzbeschreibungen für Projekte.'
+              default: false
           - handle: projects
             field: { type: entries, collections: [projects], display: Projekte }
           - handle: publications
