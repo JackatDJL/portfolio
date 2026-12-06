@@ -13,36 +13,90 @@ final class AgentMarkdown
 The page you requested does not exist. See the [site guide](/llms.txt), [sitemap](/sitemap.xml), or [homepage](/).
 MARKDOWN;
 
-    /** Returns true when an explicit Markdown preference outranks HTML. */
+    /** Returns true when Markdown has a higher effective quality than HTML. */
     public static function prefersMarkdown(Request $request): bool
     {
-        $explicitMarkdown = false;
+        $ranges = self::parseAcceptHeader((string) $request->header('Accept', ''));
+        $markdownQuality = self::qualityFor('text/markdown', $ranges);
+        $htmlQuality = self::qualityFor('text/html', $ranges);
 
-        foreach (explode(',', (string) $request->header('Accept', '')) as $range) {
+        return $markdownQuality > 0 && $markdownQuality > $htmlQuality;
+    }
+
+    /** Keeps Laravel's existing JSON error response policy in one place. */
+    public static function shouldRenderJson(Request $request): bool
+    {
+        return $request->is('api/*') || $request->expectsJson();
+    }
+
+    /** Returns true when the request should receive a negotiated Markdown response. */
+    public static function shouldRenderMarkdown(Request $request): bool
+    {
+        return ! self::shouldRenderJson($request) && self::prefersMarkdown($request);
+    }
+
+    /** Parses the relevant Accept media ranges and their quality values. */
+    private static function parseAcceptHeader(string $accept): array
+    {
+        $ranges = [];
+
+        foreach (explode(',', $accept) as $range) {
             $parts = explode(';', trim($range));
-            $mediaType = array_shift($parts);
-            $parameters = $parts;
+            $mediaType = strtolower(trim((string) array_shift($parts)));
 
-            if (strtolower(trim($mediaType)) !== 'text/markdown') {
+            if (! in_array($mediaType, ['*/*', 'text/*', 'text/markdown', 'text/html'], true)) {
                 continue;
             }
 
             $quality = 1.0;
-            foreach ($parameters as $parameter) {
-                if (preg_match('/^\s*q\s*=\s*(0(?:\.\d+)?|1(?:\.0+)?)\s*$/i', $parameter, $match)) {
-                    $quality = (float) $match[1];
+            $valid = true;
+
+            foreach ($parts as $parameter) {
+                if (! preg_match('/^q\s*=\s*(.+)$/i', trim($parameter), $match)) {
+                    continue;
+                }
+
+                if (! preg_match('/^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/', trim($match[1]))) {
+                    $valid = false;
                     break;
                 }
+
+                $quality = (float) trim($match[1]);
+                break;
             }
 
-            if ($quality > 0) {
-                $explicitMarkdown = true;
-                break;
+            if ($valid) {
+                $ranges[] = ['media_type' => $mediaType, 'quality' => $quality];
             }
         }
 
-        return $explicitMarkdown
-            && $request->prefers(['text/markdown', 'text/html']) === 'text/markdown';
+        return $ranges;
+    }
+
+    /** Returns the quality from the most specific range matching a media type. */
+    private static function qualityFor(string $mediaType, array $ranges): float
+    {
+        $type = explode('/', $mediaType, 2)[0];
+        $bestSpecificity = -1;
+        $quality = 0.0;
+
+        foreach ($ranges as $range) {
+            $specificity = match ($range['media_type']) {
+                $mediaType => 2,
+                $type.'/*' => 1,
+                '*/*' => 0,
+                default => -1,
+            };
+
+            if ($specificity > $bestSpecificity) {
+                $bestSpecificity = $specificity;
+                $quality = $range['quality'];
+            } elseif ($specificity === $bestSpecificity) {
+                $quality = max($quality, $range['quality']);
+            }
+        }
+
+        return $bestSpecificity < 0 ? 0.0 : $quality;
     }
 
     /** Adds Accept to an existing Vary header without dropping other values. */

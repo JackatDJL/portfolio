@@ -48,7 +48,7 @@ content:
     content:
       -
         type: text
-        text: 'Beim Aufruf einer Seite übermittelt dein Browser technische Daten, die für die Verbindung und Auslieferung gebraucht werden. Dazu können die IP-Adresse, Zeitpunkt, angeforderte URL, Referrer, Browserkennung und HTTP-Status gehören. Der Server und die vorgeschalteten Dienste verarbeiten solche Angaben außerdem, um Störungen zu untersuchen und Angriffe abzuwehren. Die Website läuft auf einem selbst verwalteten Server bei Hetzner und wird über Cloudflare Tunnel ausgeliefert. Cloudflare verarbeitet Verbindungsdaten im Rahmen seiner Netzwerkdienste; Informationen dazu findest du in den'
+        text: 'Beim Aufruf einer Seite übermittelt dein Browser technische Daten, die für die Verbindung und Auslieferung gebraucht werden. Dazu können die IP-Adresse, Zeitpunkt, angeforderte URL, Referrer, Browserkennung und HTTP-Status gehören. Der Server und die vorgeschalteten Dienste verarbeiten solche Angaben außerdem, um Störungen zu untersuchen und Angriffe abzuwehren. Die Website läuft auf einem selbst verwalteten Server bei Hetzner und wird über Cloudflare Tunnel ausgeliefert. Cloudflare verarbeitet Verbindungsdaten im Rahmen seiner Netzwerkdienste; Informationen dazu findest du in den '
       -
         type: text
         marks:
@@ -62,7 +62,7 @@ content:
         text: Cloudflare-Datenschutzinformationen
       -
         type: text
-        text: ' und in den'
+        text: ' und in den '
       -
         type: text
         marks:

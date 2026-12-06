@@ -33,7 +33,7 @@ final class AgentContentNegotiation
         if ($safeMethod && $response->getStatusCode() === 404) {
             AgentMarkdown::varyByAccept($response);
 
-            if (AgentMarkdown::prefersMarkdown($request)) {
+            if (AgentMarkdown::shouldRenderMarkdown($request)) {
                 return AgentMarkdown::convertNotFound($response);
             }
         }

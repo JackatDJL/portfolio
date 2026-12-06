@@ -27,11 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
-            return AgentMarkdown::prefersMarkdown($request)
+            return AgentMarkdown::shouldRenderMarkdown($request)
                 ? AgentMarkdown::notFoundResponse()
                 : null;
         });
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => AgentMarkdown::shouldRenderJson($request),
         );
     })->create();

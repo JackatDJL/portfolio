@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\AgentContentNegotiation;
+use App\Support\AgentMarkdown;
+use Illuminate\Http\Request;
 use Statamic\Facades\Entry;
 use Tests\TestCase;
 
@@ -54,6 +57,34 @@ class AgentReadinessTest extends TestCase
         $this->assertStringStartsWith('text/html', (string) $html->headers->get('Content-Type'));
     }
 
+    public function test_markdown_negotiation_uses_specific_accept_qualities_and_preserves_json_errors(): void
+    {
+        foreach ([
+            '*/*;q=1, text/html;q=0.8, text/markdown;q=0.2' => 'text/html',
+            '*/*;q=1, text/html;q=0.5, text/markdown;q=0.8' => 'text/markdown',
+            'text/markdown;q=0, */*;q=1' => 'text/html',
+            'text/markdown;q=0.5, text/html;q=0.5' => 'text/html',
+        ] as $accept => $expectedType) {
+            $response = $this->withHeaders(['Accept' => $accept])->get('/')->assertOk();
+            $this->assertStringStartsWith($expectedType, (string) $response->headers->get('Content-Type'));
+        }
+
+        $apiRequest = Request::create('/api/__agent-readiness-missing-route', 'GET');
+        $apiRequest->headers->set('Accept', 'text/markdown');
+        $this->assertTrue(AgentMarkdown::shouldRenderJson($apiRequest));
+
+        $existingJsonResponse = response()->json(['message' => 'Not found'], 404);
+        $handledJsonResponse = app(AgentContentNegotiation::class)->handle($apiRequest, fn () => $existingJsonResponse);
+        $this->assertSame($existingJsonResponse, $handledJsonResponse);
+        $this->assertStringStartsWith('application/json', (string) $handledJsonResponse->headers->get('Content-Type'));
+
+        $jsonRequest = Request::create('/__agent-readiness-missing-json-route', 'GET');
+        $jsonRequest->headers->set('Accept', 'application/json, text/markdown;q=0.5');
+        $this->assertTrue(AgentMarkdown::shouldRenderJson($jsonRequest));
+        $this->assertFalse(AgentMarkdown::shouldRenderMarkdown($jsonRequest));
+        $this->assertFalse(AgentMarkdown::shouldRenderMarkdown($apiRequest));
+    }
+
     public function test_cv_title_keeps_its_route_specific_format(): void
     {
         $this->get('/cv')
@@ -79,6 +110,12 @@ class AgentReadinessTest extends TestCase
                 $response->assertSee('href="/about"', false)
                     ->assertSee('href="/contact"', false)
                     ->assertSee('href="/privacy"', false);
+            }
+
+            if ($path === '/privacy') {
+                $privacyText = html_entity_decode(strip_tags($response->getContent()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $privacyText = preg_replace('/\s+/u', ' ', $privacyText) ?? $privacyText;
+                $this->assertStringContainsString('den Cloudflare-Datenschutzinformationen und in den Datenschutzinformationen von Hetzner', $privacyText);
             }
         }
     }
