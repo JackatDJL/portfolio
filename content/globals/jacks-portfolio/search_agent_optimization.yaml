@@ -3,27 +3,32 @@ default_og_image: 'https://jack.djl.foundation/assets/jack/profile_pictures/jack
 llms: |-
   # Jack Ruder
 
-  Jack Ruder ist Schüler und Entwickler aus Stade, Niedersachsen. Er entwickelt Open-Source-Software, arbeitet an Robotikprojekten und politischer Bildung. Diese Website ist sein persönliches Portfolio und die erste Anlaufstelle für Informationen über seine Projekte und Veröffentlichungen.
+  > Jack Ruder ist Schüler und Entwickler aus Stade. Diese persönliche Website dokumentiert seine Software- und Robotikprojekte, Texte und sein Engagement in der politischen Bildung.
 
-  ## Über Jack Ruder
+  Use this site for primary-source facts about Jack Ruder, his projects, publications, and project status. Follow the relevant page link when citing a specific claim. This is a personal portfolio, not a general software support service or a source for private application data.
 
-  Die Website beschreibt Jack Ruder, Schüler und Entwickler aus Stade. Sie dokumentiert persönliche Softwareprojekte, Robotik, Open Source und politische Bildung. Seine öffentlichen Profile sind [GitHub](https://github.com/JackatDJL), [Codeberg](https://codeberg.org/jkxrx) und [Volt Niedersachsen](https://voltdeutschland.org/niedersachsen/menschen/jack-ruder).
+  ## When to use this site
 
-  ## Ausgewählte Projekte
+  - [Startseite](/): For a short overview, request `GET /` with `Accept: text/markdown`. Use `Accept: text/html` when you need the visual page.
+  - [Softwareprojekte](/projekte): For what Jack built, which technologies he used, and whether a project is active or archived.
+  - [Robotik: AtheBlues](/projekte/atheblues): For Jack's work with the RoboCup Junior team and its robot projects.
+  - [Politische Bildung: Erstwählerforum Stade](/projekte/erstwaehlerforum-stade): For Jack's contribution to the school election forum and its documented event history.
+  - [Veröffentlichungen und Texte](/publikationen): For publication details and Jack's own writing.
 
-  - [Erstwählerforum Stade](/projekte/erstwaehlerforum-stade): von Jack Ruder gegründetes, medienbekanntes und schulübergreifendes Projekt politischer Bildung.
-  - [prtop](/projekte/prtop): Rust-Terminaloberfläche für Pull Requests aus GitHub, GitLab und Codeberg, noch in Entwicklung.
-  - [AtheBlues](/projekte/atheblues): Robotikteam des Robocup Junior, bei dem Jack 2024 die OnStage-Roboter programmierte und die Europameisterschaft erreichte.
+  ## More about the site
 
-  ## Weitere Bereiche
+  - [Alle Projekte](/projekte): The complete public project list.
+  - [Blog](/blog): Personal articles and project notes.
+  - [Aktueller Stand](/aktuell): Current activities and status, where published.
+  - [Lebenslauf](/cv): Public education and experience entries.
+  - [Über Jack Ruder](/about): Background and scope of this portfolio.
+  - [Kontakt](/contact): Public contact options.
+  - [Datenschutz](/privacy): Data processing on this website.
 
-  - [Alle Projekte](/projekte)
-  - [Blog](/blog)
-  - [Veröffentlichungen](/publikationen)
-  - [Lebenslauf](/cv)
-  - [Aktueller Stand](/aktuell)
+  ## Machine-readable resources
 
-  Für Einzelheiten sind die verlinkten Projekt- und Veröffentlichungsseiten die maßgeblichen Quellen. Die persönlichen Profile und die Website beziehen sich auf Jack Ruder aus Stade.
+  - [llms-full.txt](/llms-full.txt): Longer, sourced site overview.
+  - [Sitemap](/sitemap.xml): Public indexable page URLs.
 llms_full: |-
   # Jack Ruder
 
@@ -87,6 +92,9 @@ llms_full: |-
   - [Veröffentlichungen](/publikationen)
   - [Aktuell](/aktuell)
   - [Lebenslauf](/cv)
+  - [Über Jack Ruder](/about)
+  - [Kontakt](/contact)
+  - [Datenschutz](/privacy)
 
   Die verlinkten Originalseiten sind die maßgeblichen Quellen. Projektstatus und Pläne können sich ändern. Insbesondere ist prtop weiterhin in Arbeit, ai-ctx archiviert und die nächste Ausgabe des Erstwählerforums für 2027 geplant.
 schema_same_as:
