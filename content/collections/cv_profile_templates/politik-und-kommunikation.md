@@ -8,33 +8,63 @@ about:
     content:
       -
         type: text
-        text: 'Ich arbeite an politischer Bildung, öffentlicher Kommunikation und digitalen Werkzeugen. Bei Volt Stade bin ich Communications Lead und Pressesprecher; außerdem wirke ich technisch bei Volt Deutschland und Volt Europa mit. Das Erstwählerforum Stade habe ich gegründet und mit anderen organisiert. Schülervertretung und Schulvorstand gehören ebenfalls zu meinem Engagement.'
+        text: 'Ich habe das Erstwählerforum Stade gegründet, das Team aufgebaut und die erste Podiumsdiskussion moderiert. Bei Volt Stade betreue ich als Pressesprecher die Kommunikation vor Ort. An meiner Schule engagiere ich mich in der Schülervertretung und im Schulvorstand.'
 knowledge:
   -
+    id: FKJ2qfRZ
     category: Kommunikation
     items:
-      - label: Pressearbeit
-      - label: Pressemitteilungen
-      - label: Webtexte
-      - label: Social Media
-      - label: Websitepflege
+      -
+        id: ICTXYDcH
+        label: Pressearbeit
+      -
+        id: THVyxPSH
+        label: Pressemitteilungen
+      -
+        id: iQs4uiqb
+        label: Webtexte
+      -
+        id: oB1Ijo57
+        label: 'Social Media'
+      -
+        id: F6BilbZQ
+        label: Websitepflege
   -
+    id: a7zSLGpR
     category: Organisation
     items:
-      - label: Veranstaltungsplanung
-      - label: Teamkoordination
-      - label: Schulübergreifende Zusammenarbeit
+      -
+        id: EHYCCzJj
+        label: Veranstaltungsplanung
+      -
+        id: GX79BT14
+        label: Teamkoordination
+      -
+        id: AIVODw7i
+        label: 'Schulübergreifende Zusammenarbeit'
   -
-    category: Politische Bildung
+    id: TdklEa3o
+    category: 'Politische Bildung'
     items:
-      - label: Erstwählerforum Stade
-      - label: Schülervertretung
-      - label: Schulvorstand
+      -
+        id: 2cckbn1J
+        label: 'Erstwählerforum Stade'
+      -
+        id: Bcr1c6CE
+        label: Schülervertretung
+      -
+        id: IXU9kkZC
+        label: Schulvorstand
   -
-    category: Civic Technology
+    id: 1uouSwv7
+    category: 'Civic Technology'
     items:
-      - label: 'Digitale Werkzeuge für Organisationsarbeit'
-      - label: 'Technische Mitarbeit bei Volt Deutschland und Volt Europa'
+      -
+        id: SbVTxl94
+        label: 'Digitale Werkzeuge für Organisationsarbeit'
+      -
+        id: XeWPlLMZ
+        label: 'Technische Mitarbeit bei Volt Deutschland und Volt Europa'
 projects:
   - 1b4ba371-c0b4-4fae-8a93-1f2fabf11477
   - 037c7fec-9f45-4ac2-8c5f-3d3f6cf5c251
@@ -48,5 +78,7 @@ milestones:
   - e825ba07-77cf-4c83-ab0d-173c9352f7f7
   - d6b27bae-23b9-42c6-9b80-87040ef9ffe3
 interactive_timeline: true
-published: true
+internship_mode: false
+updated_by: 7098a585-4701-4963-95aa-52c0d85d3e7d
+updated_at: 1796681072
 ---
