@@ -1,6 +1,5 @@
 ---
 id: 8e9f1f56-1feb-46a8-9ae5-a79ec9444c81
-published: true
 blueprint: project
 title: AtheBlues
 summary: '2024 war ich der Programmierer im AtheBlues-OnStage-Team, das Zweiter bei der RoboCup-Junior-DM wurde. Heute baue ich mit einem Teamkollegen einen Rescue-Line-Roboter und entwickle die Website für die Förderersuche weiter.'
@@ -8,7 +7,7 @@ project_status: active
 featured: true
 started_at: '2024-03-08 16:01'
 website_url: 'https://atheblues.de'
-cover: projects/atheblues/atheblues-teammark.webp
+cover: projects/atheblues/atheblues-team-2026.webp
 featured_technology:
   - rust
   - Arduino
@@ -35,7 +34,8 @@ topics:
 related_experience:
   - 3d43dec1-8c16-4268-97a2-ce8e1af46e85
 updated_by: 7098a585-4701-4963-95aa-52c0d85d3e7d
-updated_at: 1788610999
+updated_at: 1796741356
+hero_transition: true
 content:
   -
     type: heading
