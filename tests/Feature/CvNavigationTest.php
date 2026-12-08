@@ -327,9 +327,13 @@ class CvNavigationTest extends TestCase
     public function test_cv_profile_detail_templates_keep_back_links_in_the_page_actions(): void
     {
         $project = file_get_contents(resource_path('views/projects/show.antlers.html'));
+        $projectActions = file_get_contents(resource_path('views/partials/projects/actions.antlers.html'));
+        $detailLayout = file_get_contents(resource_path('views/partials/detail/layout.antlers.html'));
         $publication = file_get_contents(resource_path('views/partials/publications/header.antlers.html'));
         $this->assertStringContainsString('partial:detail/layout :intro="_intro"', $project);
-        $this->assertMatchesRegularExpression('/project-detail__reading.*?project-detail__actions.*?← Lebenslauf.*?project-detail__prose.*?partial:components\/table-of-contents/s', $project, 'Project actions, including the CV return link, belong before the article prose.');
+        $this->assertStringContainsString(':left="_project_actions"', $project, 'Project actions belong in the detail layout left rail.');
+        $this->assertStringContainsString('detail-layout__left', $detailLayout);
+        $this->assertStringContainsString('← Lebenslauf', $projectActions);
         $this->assertStringContainsString('← Lebenslauf', $publication, 'Publication return control belongs in the existing header action row.');
     }
 }

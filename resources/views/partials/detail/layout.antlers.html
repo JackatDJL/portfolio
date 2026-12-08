@@ -4,7 +4,12 @@
         {{ partial src="{intro}" }}
     </div>
 {{ /if }}
-<div class="detail-layout detail-container">
+<div class="detail-layout detail-container{{ if left }} detail-layout--with-left{{ /if }}">
+    {{ if left }}
+        <aside class="detail-layout__left" aria-label="Projektlinks">
+            {{ partial src="{left}" }}
+        </aside>
+    {{ /if }}
     <div class="detail-layout__main">
         {{ slot }}
     </div>
