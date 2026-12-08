@@ -214,12 +214,12 @@
         .project-detail__actions .btn { padding-inline: .55rem; }
     }
 
-    @media (min-width: 92rem) {
+    @media (min-width: 93.5rem) {
         .project-detail__links {
             position: absolute;
             inset-block-start: var(--spacing-section-sm);
-            inset-inline-end: calc(50% + var(--container-content) / 2 + 1rem);
-            width: 8rem;
+            inset-inline-end: calc(50% + var(--container-content) / 2 + .5rem);
+            width: 9.5rem;
             min-height: 0;
             padding: 0;
         }
