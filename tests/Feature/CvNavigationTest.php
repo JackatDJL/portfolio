@@ -329,11 +329,14 @@ class CvNavigationTest extends TestCase
         $project = file_get_contents(resource_path('views/projects/show.antlers.html'));
         $projectActions = file_get_contents(resource_path('views/partials/projects/actions.antlers.html'));
         $detailLayout = file_get_contents(resource_path('views/partials/detail/layout.antlers.html'));
+        $styles = file_get_contents(resource_path('css/site.css'));
         $publication = file_get_contents(resource_path('views/partials/publications/header.antlers.html'));
         $this->assertStringContainsString('partial:detail/layout :intro="_intro"', $project);
         $this->assertStringContainsString(':left="_project_actions"', $project, 'Project actions belong in the detail layout left rail.');
         $this->assertStringContainsString('detail-layout__left', $detailLayout);
         $this->assertStringContainsString('← Lebenslauf', $projectActions);
+        $this->assertStringContainsString('.project-detail .detail-layout {', $styles, 'The project grid reserves the same columns independently of the rendered action rail.');
+        $this->assertStringContainsString('left: -9.5rem;', $styles, 'The action rail sits outside the project content grid.');
         $this->assertStringContainsString('← Lebenslauf', $publication, 'Publication return control belongs in the existing header action row.');
     }
 }
