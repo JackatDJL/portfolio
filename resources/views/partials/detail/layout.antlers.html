@@ -4,12 +4,13 @@
         {{ partial src="{intro}" }}
     </div>
 {{ /if }}
+{{ if left }}
+<div class="project-detail__body">
+    <div class="project-detail__links">
+        {{ partial src="{left}" }}
+    </div>
+{{ /if }}
 <div class="detail-layout detail-container">
-    {{ if left }}
-        <aside class="detail-layout__left" aria-label="Projektlinks">
-            {{ partial src="{left}" }}
-        </aside>
-    {{ /if }}
     <div class="detail-layout__main">
         {{ slot }}
     </div>
@@ -19,3 +20,6 @@
         </aside>
     {{ /if }}
 </div>
+{{ if left }}
+</div>
+{{ /if }}
