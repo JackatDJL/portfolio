@@ -120,7 +120,6 @@
         padding: 0.08em 0.2em;
     }
     .detail-layout { @apply grid grid-cols-1 gap-y-gutter-lg pb-section-lg pt-section-sm; }
-    .detail-layout__left { @apply min-w-0; }
     .detail-layout__main { @apply min-w-0; }
     .detail-layout__rail { @apply min-w-0; }
     .project-detail__reading {
@@ -159,9 +158,6 @@
             grid-template-columns: minmax(0, var(--container-reading)) minmax(13rem, 16rem);
             column-gap: var(--spacing-gutter-lg);
         }
-        .detail-layout--with-left .detail-layout__left { grid-column: 1 / -1; grid-row: 1; }
-        .detail-layout--with-left .detail-layout__main { grid-column: 1; grid-row: 2; }
-        .detail-layout--with-left .detail-layout__rail { grid-column: 2; grid-row: 2; }
     }
 
     @media (min-width: 64rem) {
@@ -196,16 +192,41 @@
         }
     }
 
-    @media (min-width: 80rem) {
-        .detail-layout--with-left {
-            grid-template-columns: minmax(8rem, 9.5rem) minmax(0, var(--container-reading)) minmax(14rem, 20rem);
+    .project-detail__body { position: relative; }
+
+    .project-detail__links {
+        width: min(100%, var(--container-content));
+        margin-inline: auto;
+        padding-inline: var(--spacing-gutter);
+        padding-top: var(--spacing-gutter);
+        /* Reserve room for two rows when all project links are present. */
+        min-height: calc(var(--spacing-gutter) + 2 * 2.75rem + .75rem);
+    }
+
+    @media (min-width: 48rem) {
+        .project-detail__links {
+            padding-inline: var(--spacing-gutter-lg);
+            min-height: 4.5rem;
         }
-        .detail-layout--with-left .detail-layout__left { grid-column: 1; grid-row: 1; }
-        .detail-layout--with-left .detail-layout__main { grid-column: 2; grid-row: 1; }
-        .detail-layout--with-left .detail-layout__rail { grid-column: 3; grid-row: 1; }
+    }
+
+    @media (max-width: 47.999rem) {
+        .project-detail__actions .btn { padding-inline: .55rem; }
+    }
+
+    @media (min-width: 93.5rem) {
+        .project-detail__links {
+            position: absolute;
+            inset-block-start: var(--spacing-section-sm);
+            inset-inline-end: calc(50% + var(--container-content) / 2 + .5rem);
+            width: 9.5rem;
+            min-height: 0;
+            padding: 0;
+        }
         .project-detail__actions { flex-direction: column; }
         .project-detail__actions .btn { width: 100%; }
     }
+
 }
 
 @media print {
