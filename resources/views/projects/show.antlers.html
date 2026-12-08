@@ -2,13 +2,11 @@
 {{ _transition = false }}
 {{ _transition_enabled = hero_transition ??? true }}
 {{ if cover && _transition_enabled && get:hero != 'original' }}{{ _transition = true }}{{ /if }}
-{{ _project_actions = false }}
-{{ if repository_url || website_url || {cv_navigation:has_context} }}{{ _project_actions = 'projects/actions' }}{{ /if }}
 <article class="project-detail {{ if _transition }}project-detail--transition{{ /if }}">
     {{ if _transition }}{{ partial:projects/hero-transition }}{{ /if }}
     {{ _intro = 'projects/hero' }}
     {{ if _transition }}{{ _intro = false }}{{ /if }}
-    {{ partial:detail/layout :intro="_intro" :left="_project_actions" aside="projects/rail" }}
+    {{ partial:detail/layout :intro="_intro" left="projects/actions" aside="projects/rail" }}
         <div class="project-detail__reading">
             <div class="project-detail__prose">
                 {{ partial:components/table-of-contents variant="mobile" }}

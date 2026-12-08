@@ -1,5 +1,7 @@
+{{ if repository_url || website_url || {cv_navigation:has_context} }}
 <nav class="project-detail__actions" aria-label="Projektaktionen">
     {{ if repository_url }}{{ partial:components/button variant="secondary" :href="repository_url" label="Repository ↗" attributes="target=_blank rel=noreferrer" }}{{ /if }}
     {{ if website_url }}{{ partial:components/button variant="secondary" :href="website_url" label="Webseite ↗" attributes="target=_blank rel=noreferrer" }}{{ /if }}
     {{ if {cv_navigation:has_context} }}<a class="btn btn-ghost" href="{{ cv_navigation }}">← Lebenslauf</a>{{ /if }}
 </nav>
+{{ /if }}

@@ -331,8 +331,8 @@ class CvNavigationTest extends TestCase
         $detailLayout = file_get_contents(resource_path('views/partials/detail/layout.antlers.html'));
         $publication = file_get_contents(resource_path('views/partials/publications/header.antlers.html'));
         $this->assertStringContainsString('partial:detail/layout :intro="_intro"', $project);
-        $this->assertStringContainsString(':left="_project_actions"', $project, 'Project actions belong in the detail layout left rail.');
-        $this->assertStringContainsString('detail-layout__left', $detailLayout);
+        $this->assertStringContainsString('left="projects/actions"', $project, 'Project actions belong in the detail layout left rail.');
+        $this->assertMatchesRegularExpression('/project-detail__links.*?detail-layout detail-container/s', $detailLayout);
         $this->assertStringContainsString('← Lebenslauf', $projectActions);
         $this->assertStringContainsString('← Lebenslauf', $publication, 'Publication return control belongs in the existing header action row.');
     }
