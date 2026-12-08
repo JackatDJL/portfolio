@@ -8,7 +8,7 @@ about:
     content:
       -
         type: text
-        text: 'Ich spiele seit Klasse 5 Saxophon und habe mehrere Jahre in Ensembles musiziert, darunter fünf Jahre in Bläserklasse und Klassenorchester. Dazu kamen Saxophonunterricht und frühere Klavierstunden; heute spiele ich Klavier überwiegend selbstständig. Seit etwa Frühjahr 2026 singe ich als Bass im Jugendchor Neukloster, seit September 2026 zusätzlich im Klangwerk. In der schulischen Technik-AG unterstütze ich Ton- und Veranstaltungstechnik bei Veranstaltungen.'
+        text: 'Seit Klasse 5 spiele ich Saxophon, davon fünf Jahre in Bläserklasse und Klassenorchester. Heute singe ich Bass im Jugendchor Neukloster und im Klangwerk und spiele selbstständig Klavier. Bei Schulveranstaltungen helfe ich in der Technik-AG mit Ton- und Veranstaltungstechnik.'
 knowledge:
   -
     id: wjONrdxi
@@ -63,5 +63,6 @@ milestones:
   - bfd0c297-7667-46a1-834f-383b01a27d54
 interactive_timeline: true
 updated_by: 7098a585-4701-4963-95aa-52c0d85d3e7d
-updated_at: 1793821310
+updated_at: 1796681069
+internship_mode: false
 ---

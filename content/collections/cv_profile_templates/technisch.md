@@ -8,7 +8,7 @@ about:
     content:
       -
         type: text
-        text: 'Ich entwickle Software und technische Werkzeuge, vor allem für Webentwicklung und Open Source. In Projekten arbeite ich an Benutzeroberflächen, Backend-Systemen und Tooling. Robotik am Athenaeum und Developer-Tools wie prex ergänzen meine Webentwicklung.'
+        text: 'Ich entwickle Webanwendungen mit TypeScript und React und schreibe Werkzeuge für die Entwicklung. Für volt.link verantworte ich Entwicklung und Betrieb. Mit prex habe ich die Portvergabe für parallele Entwicklungsserver gelöst; in der Robotik konstruiere ich mit Onshape.'
 knowledge:
   -
     id: jemUWQK5
@@ -111,5 +111,6 @@ milestones:
   - 7bcfd2bd-b279-4ace-8486-08d79b677fc5
 interactive_timeline: true
 updated_by: 7098a585-4701-4963-95aa-52c0d85d3e7d
-updated_at: 1795637810
+updated_at: 1796681075
+internship_mode: false
 ---
