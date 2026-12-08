@@ -120,13 +120,11 @@
         padding: 0.08em 0.2em;
     }
     .detail-layout { @apply grid grid-cols-1 gap-y-gutter-lg pb-section-lg pt-section-sm; }
+    .detail-layout__left { @apply min-w-0; }
     .detail-layout__main { @apply min-w-0; }
     .detail-layout__rail { @apply min-w-0; }
     .project-detail__reading {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        align-items: start;
-        gap: 1.25rem;
+        min-width: 0;
     }
     .project-detail__actions {
         display: flex;
@@ -161,6 +159,9 @@
             grid-template-columns: minmax(0, var(--container-reading)) minmax(13rem, 16rem);
             column-gap: var(--spacing-gutter-lg);
         }
+        .detail-layout--with-left .detail-layout__left { grid-column: 1 / -1; grid-row: 1; }
+        .detail-layout--with-left .detail-layout__main { grid-column: 1; grid-row: 2; }
+        .detail-layout--with-left .detail-layout__rail { grid-column: 2; grid-row: 2; }
     }
 
     @media (min-width: 64rem) {
@@ -195,11 +196,13 @@
         }
     }
 
-    @media (min-width: 64rem) {
-        .project-detail__reading:has(.project-detail__actions) {
-            grid-template-columns: 9.5rem minmax(0, 1fr);
-            gap: clamp(1.25rem, 3vw, 2.5rem);
+    @media (min-width: 80rem) {
+        .detail-layout--with-left {
+            grid-template-columns: minmax(8rem, 9.5rem) minmax(0, var(--container-reading)) minmax(14rem, 20rem);
         }
+        .detail-layout--with-left .detail-layout__left { grid-column: 1; grid-row: 1; }
+        .detail-layout--with-left .detail-layout__main { grid-column: 2; grid-row: 1; }
+        .detail-layout--with-left .detail-layout__rail { grid-column: 3; grid-row: 1; }
         .project-detail__actions { flex-direction: column; }
         .project-detail__actions .btn { width: 100%; }
     }
