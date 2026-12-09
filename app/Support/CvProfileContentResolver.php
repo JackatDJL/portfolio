@@ -100,20 +100,13 @@ final class CvProfileContentResolver
             ? $this->publicEntries($template->value('selected_education'), 'education')
             : null;
         if ($language !== Languages::SOURCE) {
-            $translate = fn (array $entries): array => array_map(function (Entry $entry) use ($language) {
-                $localized = $this->translations->entry($entry, $language);
-                abort_unless($localized !== null, 404);
-
-                return $localized;
-            }, $entries);
-
-            $experience = $translate($experience);
-            $additionalExperience = $translate($additionalExperience);
-            $education = $translate($education ?? Entries::query()
+            $experience = $this->localizedReferences($experience, $language);
+            $additionalExperience = $this->localizedReferences($additionalExperience, $language);
+            $education = $this->localizedReferences($education ?? Entries::query()
                 ->where('collection', 'education')->whereStatus('published')->get()
-                ->sortByDesc(fn (Entry $entry) => (string) $entry->value('started_at'))->values()->all());
+                ->sortByDesc(fn (Entry $entry) => (string) $entry->value('started_at'))->values()->all(), $language);
             foreach (['projects', 'publications', 'milestones'] as $handle) {
-                $entries = $translate($sections[$handle]['value']);
+                $entries = $this->localizedReferences($sections[$handle]['value'], $language);
                 $sections[$handle]['value'] = $entries;
                 $sections[$handle]['display'] = $entries ?: null;
             }
@@ -188,7 +181,12 @@ final class CvProfileContentResolver
                 $resolved['sections'][$handle] = $this->section(null, $handle);
             }
             if ($mode === 'override') {
-                $resolved['sections'][$handle] = $this->section($overlay, $handle);
+                $section = $this->section($overlay, $handle);
+                if ($resolved['language'] !== Languages::SOURCE && in_array($handle, ['projects', 'publications', 'milestones'], true)) {
+                    $section['value'] = $this->localizedReferences($section['value'], $resolved['language']);
+                    $section['display'] = $section['value'] ?: null;
+                }
+                $resolved['sections'][$handle] = $section;
             }
         }
         if (($settings['about_source'] ?? 'inherit') !== 'hide' && ! empty($settings['introduction'])) {
@@ -199,6 +197,16 @@ final class CvProfileContentResolver
         }
 
         return $resolved;
+    }
+
+    private function localizedReferences(array $entries, string $locale): array
+    {
+        return array_map(function (Entry $entry) use ($locale) {
+            $localized = $this->translations->entry($entry, $locale);
+            abort_unless($localized !== null, 404);
+
+            return $localized;
+        }, $entries);
     }
 
     private function sectionSelection(?Entry $profile, string $sourceMode, string $handle): string

@@ -14,11 +14,19 @@ Statamic.booting(() => {
         return result;
     }
 
-    async function revisionForSave(url, original) {
+    async function revisionForSave(url, original, adoptPublication) {
         const latest = await request(url);
         if (latest.fingerprint !== original.fingerprint
             || JSON.stringify(latest.draft ?? latest.published) !== JSON.stringify(original.draft ?? original.published)) {
             throw new Error('Das Feld wurde zwischenzeitlich geändert. Bitte Übersetzung erneut öffnen.');
+        }
+        if (latest.publication !== original.publication) {
+            original.publication = latest.publication;
+            original.publication_changed = true;
+            throw new Error('Die Veröffentlichung wurde geändert. Der eingegebene Text bleibt erhalten.');
+        }
+        if (original.publication_changed && !adoptPublication) {
+            throw new Error('Bitte bestätige zuerst die neue Veröffentlichung als Grundlage für den Entwurf.');
         }
         return latest.revision;
     }
@@ -113,7 +121,7 @@ Statamic.booting(() => {
             async save(adoptPublication = false) {
                 await this.run(async () => {
                     await request(this.fieldUrl, 'PATCH', {
-                        revision: await revisionForSave(this.fieldUrl, this.model),
+                        revision: await revisionForSave(this.fieldUrl, this.model, adoptPublication),
                         source: this.model.fingerprint,
                         translations: this.texts,
                         publication: this.model.publication,
@@ -268,7 +276,7 @@ Statamic.booting(() => {
                 async save(column, adoptPublication = false) {
                     await this.run(async () => {
                         await request(this.url(column.code), 'PATCH', {
-                            revision: await revisionForSave(this.url(column.code), column.state),
+                            revision: await revisionForSave(this.url(column.code), column.state, adoptPublication),
                             source: column.state.fingerprint,
                             translations: column.values,
                             publication: column.state.publication,
