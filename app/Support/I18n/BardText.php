@@ -46,7 +46,7 @@ final class BardText
         return $document;
     }
 
-    private function visit(array &$nodes, string $parent, callable $visit): void
+    private function visit(array &$nodes, string $parent, callable $visit, string $scope = ''): void
     {
         foreach ($nodes as $index => &$node) {
             if (! is_array($node)) {
@@ -55,13 +55,13 @@ final class BardText
 
             $id = $node['attrs']['translationId'] ?? null;
             $key = is_string($id) && preg_match('/^[a-f0-9-]{36}$/D', $id)
-                ? '@'.$id
+                ? $scope.'@'.$id
                 : $parent.'/'.$index;
             if (($node['type'] ?? null) === 'set') {
                 $values = &$node['attrs']['values'];
                 $set = is_array($values) ? ($values['type'] ?? null) : null;
                 $setId = $node['attrs']['id'] ?? null;
-                $setKey = is_string($setId) && preg_match('/^[a-zA-Z0-9_-]+$/D', $setId) ? '@set-'.$setId : $key;
+                $setKey = is_string($setId) && preg_match('/^[a-zA-Z0-9_-]+$/D', $setId) ? $scope.'@set-'.$setId : $key;
                 foreach (self::SET_TEXT[$set] ?? [] as $field) {
                     if (is_string($values[$field] ?? null)) {
                         $leaf = ['text' => &$values[$field]];
@@ -69,7 +69,8 @@ final class BardText
                     }
                 }
                 if (in_array($set, ['callout', 'wide_content'], true) && is_array($values['body'] ?? null)) {
-                    $this->visit($values['body'], $setKey.'/body', $visit);
+                    $bodyScope = $setKey.'/body/';
+                    $this->visit($values['body'], rtrim($bodyScope, '/'), $visit, $bodyScope);
                 }
                 unset($values);
 
@@ -85,7 +86,7 @@ final class BardText
 
             if (in_array($node['type'] ?? null, ['paragraph', 'heading', 'bulletList', 'orderedList', 'listItem', 'blockquote', 'table', 'tableRow', 'tableCell', 'tableHeader'], true)
                 && is_array($node['content'] ?? null)) {
-                $this->visit($node['content'], $key, $visit);
+                $this->visit($node['content'], $key, $visit, $scope);
             }
         }
     }

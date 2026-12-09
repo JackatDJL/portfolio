@@ -125,7 +125,7 @@ Statamic.booting(() => {
             async setPublished(published) {
                 await this.run(async () => {
                     const url = endpoint() + '/' + [this.reference, this.language.code].map(encodeURIComponent).join('/');
-                    await request(url, published ? 'POST' : 'DELETE', published ? { revision: await revisionForSave(this.fieldUrl, this.model) } : undefined);
+                    await request(url, published ? 'POST' : 'DELETE', published ? { revision: this.model.revision } : undefined);
                     await this.reload();
                     this.message = published ? 'Sprachfassung veröffentlicht.' : 'Sprachfassung zurückgezogen.';
                 });
@@ -275,7 +275,7 @@ Statamic.booting(() => {
                 async publish(column, visible) {
                     await this.run(async () => {
                         const url = endpoint() + '/' + [this.reference, column.code].map(encodeURIComponent).join('/');
-                        await request(url, visible ? 'POST' : 'DELETE', visible ? { revision: await revisionForSave(this.url(column.code), column.state) } : undefined);
+                        await request(url, visible ? 'POST' : 'DELETE', visible ? { revision: column.state.revision } : undefined);
                         await this.refresh(column);
                         this.message = visible ? 'Sprachfassung veröffentlicht.' : 'Veröffentlichung zurückgezogen.';
                     });
