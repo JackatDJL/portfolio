@@ -39,7 +39,11 @@ final class PublishedTranslationTest extends TestCase
                 ]]);
             }
 
-            $this->get($path)->assertOk()->assertSee('Deutscher Projekttitel')->assertSee('hreflang="en"', false);
+            $deResponse = $this->get($path)->assertOk()->assertHeader('Content-Language', 'de')
+                ->assertSee('Deutscher Projekttitel')->assertSee('hreflang="en"', false)
+                ->assertDontSee('name="csrf-token"', false);
+            $this->assertStringContainsString('must-revalidate', $deResponse->headers->get('Cache-Control'));
+            $this->get($path, ['If-None-Match' => $deResponse->headers->get('ETag')])->assertStatus(304);
             $enResponse = $this->get($english)->assertOk()->assertHeader('Content-Language', 'en')
                 ->assertSee('English project title')->assertDontSee('Deutscher Projekttitel')->assertSee('lang="en"', false);
             $jaResponse = $this->get($japanese)->assertOk()->assertHeader('Content-Language', 'ja')

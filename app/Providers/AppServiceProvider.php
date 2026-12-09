@@ -12,6 +12,7 @@ use App\Fieldtypes\TranslationModel;
 use App\Fieldtypes\TranslatedText;
 use App\Fieldtypes\TranslatedTextarea;
 use App\Fieldtypes\TranslatedGrid;
+use App\Http\Middleware\PublicLocalizedResponse;
 use App\Signatures\ApplicationCompositeSource;
 use App\Signatures\LocalPdfSignatureValidator;
 use App\Signatures\SandboxSignatureProvider;
@@ -33,12 +34,14 @@ use App\Tags\PortfolioLocale;
 use App\Tags\PortfolioCollection;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Statamic\Events\ResponseCreated;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\StaticCache;
 use Statamic\Statamic;
@@ -68,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(ResponseCreated::class, [PublicLocalizedResponse::class, 'includeGermanEntry']);
+
         StaticCache::extend('file', function ($app, $config) {
             return new ProjectVariantFileCacher(new Writer($config['permissions'] ?? []), StaticCache::cacheStore(), $config);
         });
