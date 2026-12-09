@@ -7,6 +7,8 @@ use App\Http\Controllers\ApplicationSignatureController;
 use App\Http\Controllers\SearchAgentOptimizationController;
 use App\Http\Controllers\ContentSyncControlController;
 use App\Http\Controllers\PdfCompilerControlController;
+use App\Http\Controllers\TranslationDraftController;
+use App\Http\Controllers\TranslationFieldController;
 use App\Http\Middleware\ApplicationAccess;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +16,17 @@ Route::get('/search-agent-optimization', [SearchAgentOptimizationController::cla
     ->name('search-agent-optimization.index');
 Route::post('/search-agent-optimization', [SearchAgentOptimizationController::class, 'update'])
     ->name('search-agent-optimization.update');
+
+Route::get('/translations/languages', [TranslationFieldController::class, 'languages'])->name('translations.languages');
+Route::post('/translations/draft', TranslationDraftController::class)->middleware('throttle:6,1')->name('translations.draft');
+Route::get('/translations/{reference}/{locale}/{field}', [TranslationFieldController::class, 'show'])
+    ->where('reference', '(entry|global)--[a-z0-9_-]+')->name('translations.show');
+Route::patch('/translations/{reference}/{locale}/{field}', [TranslationFieldController::class, 'update'])
+    ->where('reference', '(entry|global)--[a-z0-9_-]+')->name('translations.update');
+Route::post('/translations/{reference}/{locale}', [TranslationFieldController::class, 'publish'])
+    ->where('reference', '(entry|global)--[a-z0-9_-]+')->name('translations.publish');
+Route::delete('/translations/{reference}/{locale}', [TranslationFieldController::class, 'unpublish'])
+    ->where('reference', '(entry|global)--[a-z0-9_-]+')->name('translations.unpublish');
 
 Route::get('/content-sync', [ContentSyncControlController::class, 'index'])->name('content-sync.index');
 Route::get('/content-sync/status', [ContentSyncControlController::class, 'status'])->name('content-sync.status');

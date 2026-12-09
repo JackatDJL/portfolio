@@ -5,7 +5,13 @@ namespace App\Providers;
 use App\Fieldtypes\ApplicationPrivateGrid;
 use App\Fieldtypes\ApplicationPrivateGroup;
 use App\Fieldtypes\ApplicationTextComponent;
+use App\Fieldtypes\CvOutputLanguage;
 use App\Fieldtypes\ProtectedText;
+use App\Fieldtypes\TargetLanguage;
+use App\Fieldtypes\TranslationModel;
+use App\Fieldtypes\TranslatedText;
+use App\Fieldtypes\TranslatedTextarea;
+use App\Fieldtypes\TranslatedGrid;
 use App\Signatures\ApplicationCompositeSource;
 use App\Signatures\LocalPdfSignatureValidator;
 use App\Signatures\SandboxSignatureProvider;
@@ -16,12 +22,14 @@ use App\Signatures\UnavailableSignatureProvider;
 use App\Support\ApplicationPdfExporter;
 use App\Support\ApplicationPdfPostProcessor;
 use App\Support\ApplicationPrivacy;
+use App\Support\I18n\CvLocale;
 use App\Support\ProjectVariantFileCacher;
 use App\Support\SearchPath;
 use App\Support\UnmodifiedApplicationPdf;
 use App\Tags\CvTitle;
 use App\Tags\HomepageProjects;
 use App\Tags\SearchMetadata;
+use App\Tags\PortfolioLocale;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -75,12 +83,20 @@ class AppServiceProvider extends ServiceProvider
         ApplicationPrivateGrid::register();
         ApplicationPrivateGroup::register();
         ApplicationTextComponent::register();
+        TargetLanguage::register();
+        CvOutputLanguage::register();
+        CvLocale::boot();
+        TranslationModel::register();
+        TranslatedText::register();
+        TranslatedTextarea::register();
+        TranslatedGrid::register();
         ApplicationPrivacy::boot();
         RateLimiter::for('application-pdf', fn (Request $request) => Limit::perMinute(6)->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
         RateLimiter::for('application-exchange', fn (Request $request) => Limit::perMinute(12)->by($request->ip()));
         CvTitle::register();
         HomepageProjects::register();
         SearchMetadata::register();
+        PortfolioLocale::register();
         Validator::extend(
             'noindex_path_list',
             fn ($attribute, $value) => SearchPath::isValidList($value),
@@ -101,6 +117,13 @@ class AppServiceProvider extends ServiceProvider
 
             return true;
         }, ':attribute darf nur gültige öffentliche HTTPS-URLs enthalten.');
+        if (is_file(public_path('build/manifest.json')) || Vite::isRunningHot()) {
+            Statamic::vite('portfolio-translations', [
+                'input' => ['resources/css/cp-translations.css'],
+                'hotFile' => Vite::hotFile(),
+            ]);
+        }
+        Statamic::externalScript(asset('/cp-bard-translations.js').'?v='.hash_file('sha256', public_path('cp-bard-translations.js')));
         Statamic::externalScript(asset('/cp-cv-profile-access.js').'?v='.hash_file('sha256', public_path('cp-cv-profile-access.js')));
         Statamic::externalStyle(asset('/cp-cv-profile-access.css').'?v='.hash_file('sha256', public_path('cp-cv-profile-access.css')));
         Statamic::externalScript(asset('/cp-content-sync.js').'?v='.hash_file('sha256', public_path('cp-content-sync.js')));

@@ -1,0 +1,401 @@
+Statamic.booting(() => {
+    const { h, Teleport } = Vue;
+    const endpoint = () => Statamic.$config.get('cpUrl').replace(/\/$/, '') + '/translations';
+    const headers = () => ({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? Statamic.$config.get('csrfToken'),
+    });
+
+    async function request(url, method = 'GET', body) {
+        const response = await fetch(url, { method, headers: headers(), body: body && JSON.stringify(body) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Die Anfrage ist fehlgeschlagen.');
+        return result;
+    }
+
+    function contentReference(value) {
+        const [type, id] = String(value ?? '').split('::');
+        if (!id) return null;
+        return type === 'entry' ? 'entry--' + id : type === 'globals' ? 'global--' + id : null;
+    }
+
+    async function digest(text) {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(bytes), part => part.toString(16).padStart(2, '0')).join('');
+    }
+
+    Statamic.$components.register('PortfolioTranslationToolbar', {
+        props: ['bard', 'editor', 'variant'],
+        data: () => ({
+            language: null,
+            targets: [],
+            menu: false,
+            model: null,
+            texts: {},
+            confirmed: {},
+            fingerprints: {},
+            split: null,
+            busy: false,
+            message: '',
+        }),
+        computed: {
+            reference() { return contentReference(this.bard?.publishContainer?.reference); },
+            field() { return this.bard?.handle; },
+            fieldUrl() { return endpoint() + '/' + [this.reference, this.language?.code, this.field].map(encodeURIComponent).join('/'); },
+        },
+        beforeUnmount() { this.close(); },
+        methods: {
+            close() {
+                this.split?.classList.remove('portfolio-translation-split');
+                this.split = null;
+                this.language = null;
+                this.model = null;
+            },
+            async run(action) {
+                this.busy = true;
+                this.message = '';
+                try {
+                    await action();
+                } catch (error) {
+                    this.message = error.message;
+                } finally {
+                    this.busy = false;
+                }
+            },
+            async toggleMenu() {
+                if (this.menu) {
+                    this.menu = false;
+                    return;
+                }
+                await this.run(async () => {
+                    this.targets = (await request(endpoint() + '/languages')).targets;
+                    this.menu = true;
+                });
+            },
+            async choose(language) {
+                this.menu = false;
+                this.language = language;
+                this.model = null;
+                await this.run(() => this.reload());
+                if (this.model) {
+                    this.split = this.editor.view.dom.parentElement.parentElement;
+                    this.split.classList.add('portfolio-translation-split');
+                }
+            },
+            async reload() {
+                const state = await request(this.fieldUrl);
+                this.texts = { ...(state.draft ?? state.published)?.translations };
+                this.fingerprints = Object.fromEntries(await Promise.all(
+                    Object.entries(state.text).map(async ([key, value]) => [key, await digest(value)]),
+                ));
+                this.model = state;
+                this.confirmed = {};
+            },
+            async generate() {
+                await this.run(async () => {
+                    await request(endpoint() + '/draft', 'POST', {
+                        reference: this.reference, field: this.field, locale: this.language.code,
+                    });
+                    await this.reload();
+                    this.message = 'Entwurf erstellt.';
+                });
+            },
+            async save() {
+                await this.run(async () => {
+                    await request(this.fieldUrl, 'PATCH', {
+                        revision: this.model.revision,
+                        source: this.model.fingerprint,
+                        translations: this.texts,
+                        confirmed: Object.keys(this.confirmed),
+                    });
+                    await this.reload();
+                    this.message = 'Entwurf gespeichert.';
+                });
+            },
+            async setPublished(published) {
+                await this.run(async () => {
+                    const url = endpoint() + '/' + [this.reference, this.language.code].map(encodeURIComponent).join('/');
+                    await request(url, published ? 'POST' : 'DELETE', published ? { revision: this.model.revision } : undefined);
+                    await this.reload();
+                    this.message = published ? 'Sprachfassung veröffentlicht.' : 'Sprachfassung zurückgezogen.';
+                });
+            },
+            status(key) {
+                if (!this.texts[key]?.trim()) return 'missing';
+                const active = this.model.draft ?? this.model.published;
+                if (this.confirmed[key]) return 'current';
+                return active?.source_leaves?.[key] === this.fingerprints[key] ? 'current' : 'stale';
+            },
+            flag(code) {
+                return h('span', { class: 'portfolio-language-flag', 'data-language': code, 'aria-hidden': 'true' });
+            },
+        },
+        render() {
+            if (!this.reference || this.variant === 'floating') return null;
+            const label = this.language?.name ?? 'Deutsch';
+            const missing = this.model && !Object.values(this.texts).some(value => value?.trim()) && !this.model.published;
+            const toolbar = h('div', { class: 'portfolio-translation-toolbar' }, [
+                missing && h('button', {
+                    type: 'button', title: 'KI-Entwurf erstellen', 'aria-label': 'KI-Entwurf erstellen',
+                    disabled: this.busy, onClick: this.generate,
+                }, '✦'),
+                h('button', {
+                    type: 'button', 'aria-expanded': String(this.menu), 'aria-label': 'Übersetzung: ' + label,
+                    disabled: this.busy, onClick: this.toggleMenu,
+                }, ['→ ', this.flag(this.language?.code ?? 'de')]),
+                this.menu && h('div', {
+                    class: 'portfolio-translation-menu',
+                    onKeydown: event => { if (event.key === 'Escape') this.menu = false; },
+                }, [
+                    h('button', { type: 'button', onClick: () => { this.menu = false; this.close(); } }, [this.flag('de'), ' Deutsch']),
+                    ...this.targets.map(option => h('button', { type: 'button', onClick: () => this.choose(option) }, [this.flag(option.code), ' ' + option.name])),
+                ]),
+                !this.model && this.message && h('span', { role: 'status' }, this.message),
+            ]);
+            if (!this.model || !this.split) return toolbar;
+
+            const descriptions = { missing: 'Fehlt', current: 'Aktuell', stale: 'Veraltet' };
+            const rows = Object.entries(this.model.text).map(([key, source], index) => {
+                const status = this.status(key);
+                const id = 'translation-' + this.editor.instanceId + '-' + index;
+                return h('div', { key }, [
+                    h('label', { id }, descriptions[status] + ' · ' + source),
+                    h('div', {
+                        class: 'portfolio-translation-leaf', contenteditable: this.busy ? 'false' : 'plaintext-only',
+                        role: 'textbox', 'aria-labelledby': id, 'aria-multiline': 'true',
+                        'data-status': status, lang: this.language.code,
+                        onBlur: event => {
+                            const value = event.currentTarget.innerText;
+                            if (value !== (this.texts[key] ?? '')) this.confirmed[key] = true;
+                            this.texts[key] = value;
+                        },
+                    }, this.texts[key] ?? ''),
+                    status === 'stale' && h('button', {
+                        type: 'button', onClick: () => { this.confirmed[key] = true; },
+                    }, 'Geprüft'),
+                ]);
+            });
+            return [toolbar, h(Teleport, { to: this.split }, h('section', {
+                class: 'portfolio-translation-panel', 'aria-label': label,
+            }, [
+                ...rows,
+                h('button', { type: 'button', disabled: this.busy, onClick: this.save }, 'Entwurf speichern'),
+                this.model.revision && h('button', { type: 'button', disabled: this.busy, onClick: () => this.setPublished(true) }, 'Sprachfassung veröffentlichen'),
+                this.model.published && h('button', { type: 'button', disabled: this.busy, onClick: () => this.setPublished(false) }, 'Veröffentlichung zurückziehen'),
+                h('div', { role: 'status' }, this.busy ? 'Wird verarbeitet …' : this.message),
+            ]))];
+        },
+    });
+
+    Statamic.$bard.buttons(() => ({
+        name: 'portfolioTranslation',
+        component: 'PortfolioTranslationToolbar',
+        condition: config => config.portfolio_i18n === true,
+    }));
+
+    for (const nativeType of ['text', 'textarea', 'grid']) {
+        Statamic.$components.register('translated_' + nativeType + '-fieldtype', {
+            mixins: [__STATAMIC__.core.FieldtypeMixin],
+            data: () => ({ columns: [], active: null, opened: false, busy: false, message: '' }),
+            computed: {
+                reference() { return contentReference(this.publishContainer?.reference); },
+            },
+            methods: {
+                url(code) {
+                    return endpoint() + '/' + [this.reference, code, this.handle].map(encodeURIComponent).join('/');
+                },
+                async run(action) {
+                    this.busy = true;
+                    this.message = '';
+                    try {
+                        await action();
+                    } catch (error) {
+                        this.message = error.message;
+                    } finally {
+                        this.busy = false;
+                    }
+                },
+                async load(option) {
+                    const state = await request(this.url(option.code));
+                    return {
+                        ...option, state, confirmed: {}, values: { ...(state.draft ?? state.published)?.translations },
+                        fingerprints: Object.fromEntries(await Promise.all(
+                            Object.entries(state.text).map(async ([key, value]) => [key, await digest(value)]),
+                        )),
+                    };
+                },
+                async open() {
+                    if (this.opened) {
+                        this.opened = false;
+                        return;
+                    }
+                    await this.run(async () => {
+                        const { targets } = await request(endpoint() + '/languages');
+                        this.columns = await Promise.all(targets.map(option => this.load(option)));
+                        this.active = this.columns[0]?.code;
+                        this.opened = this.columns.length > 0;
+                    });
+                },
+                async refresh(column) {
+                    this.columns.splice(this.columns.indexOf(column), 1, await this.load(column));
+                },
+                async generate() {
+                    const column = this.columns.find(option => option.code === this.active);
+                    if (!column || Object.values(column.values).some(value => value?.trim())) return;
+                    await this.run(async () => {
+                        await request(endpoint() + '/draft', 'POST', {
+                            reference: this.reference, field: this.handle, locale: column.code,
+                        });
+                        await this.refresh(column);
+                        this.message = 'Entwurf erstellt.';
+                    });
+                },
+                async save(column) {
+                    await this.run(async () => {
+                        await request(this.url(column.code), 'PATCH', {
+                            revision: column.state.revision,
+                            source: column.state.fingerprint,
+                            translations: column.values,
+                            confirmed: Object.keys(column.confirmed),
+                        });
+                        await this.refresh(column);
+                        this.message = 'Entwurf gespeichert.';
+                    });
+                },
+                async publish(column, visible) {
+                    await this.run(async () => {
+                        const url = endpoint() + '/' + [this.reference, column.code].map(encodeURIComponent).join('/');
+                        await request(url, visible ? 'POST' : 'DELETE', visible ? { revision: column.state.revision } : undefined);
+                        await this.refresh(column);
+                        this.message = visible ? 'Sprachfassung veröffentlicht.' : 'Veröffentlichung zurückgezogen.';
+                    });
+                },
+            },
+            render() {
+                const native = h(Vue.resolveComponent(nativeType + '-fieldtype'), {
+                    ...this.$props, config: { ...this.config, type: nativeType },
+                    onUpdate: this.update, onUpdateMeta: this.updateMeta,
+                });
+                if (!this.reference || this.readOnly) return native;
+
+                const column = this.columns.find(option => option.code === this.active);
+                const canGenerate = column && !column.state.published && !Object.values(column.values).some(value => value?.trim());
+                return h('div', [
+                    h('button', {
+                        type: 'button', class: 'portfolio-translation-toggle',
+                        'aria-expanded': String(this.opened), disabled: this.busy, onClick: this.open,
+                    }, 'Übersetzungen'),
+                    h('div', { class: this.opened ? 'portfolio-global-translation' : null }, [
+                        h('div', { class: 'portfolio-global-translation__source' }, [native]),
+                        this.opened && h('button', {
+                            type: 'button', class: 'portfolio-global-translation__divider',
+                            disabled: this.busy || !canGenerate, onClick: this.generate,
+                            'aria-label': 'KI-Entwurf erstellen: ' + (column?.name ?? ''),
+                        }, [h('span', { class: 'portfolio-global-translation__arrow' }, '→'), h('span', { class: 'portfolio-global-translation__sparkle' }, '✦')]),
+                        this.opened && h('div', { class: 'portfolio-global-translation__languages' },
+                            this.columns.map(option => h('section', {
+                                key: option.code, lang: option.code, class: 'portfolio-global-translation__column',
+                                onFocusin: () => { this.active = option.code; },
+                            }, [
+                                h('button', {
+                                    type: 'button', 'aria-pressed': String(this.active === option.code),
+                                    onClick: () => { this.active = option.code; },
+                                }, [h('span', {
+                                    class: 'portfolio-language-flag', 'data-language': option.code, 'aria-hidden': 'true',
+                                }), ' ' + option.name]),
+                                ...Object.entries(option.state.text).map(([key, source]) => {
+                                    const saved = option.state.draft ?? option.state.published;
+                                    const current = option.confirmed[key] || saved?.source_leaves?.[key] === option.fingerprints[key];
+                                    const status = !option.values[key]?.trim() ? 'Fehlt' : current ? 'Aktuell' : 'Veraltet';
+                                    return h('label', { key }, [
+                                        h('span', status + (nativeType === 'grid' ? ' · ' + source : '')),
+                                        h(nativeType === 'textarea' ? 'textarea' : 'input', {
+                                            value: option.values[key] ?? '', disabled: this.busy,
+                                            onInput: event => { option.values[key] = event.target.value; option.confirmed[key] = true; },
+                                        }),
+                                        status === 'Veraltet' && h('button', {
+                                            type: 'button', onClick: () => { option.confirmed[key] = true; },
+                                        }, 'Geprüft'),
+                                    ]);
+                                }),
+                                h('button', { type: 'button', disabled: this.busy, onClick: () => this.save(option) }, 'Entwurf speichern'),
+                                option.state.revision && h('button', { type: 'button', disabled: this.busy, onClick: () => this.publish(option, true) }, 'Veröffentlichen'),
+                                option.state.published && h('button', { type: 'button', disabled: this.busy, onClick: () => this.publish(option, false) }, 'Zurückziehen'),
+                            ]))),
+                    ]),
+                    h('div', { role: 'status' }, this.busy ? 'Wird verarbeitet …' : this.message),
+                ]);
+            },
+        });
+    }
+
+    Statamic.$bard.addExtension(({ bard, tiptap }) => {
+        if (!bard.config.portfolio_i18n) return [];
+
+        const blockTypes = ['paragraph', 'heading', 'listItem', 'blockquote', 'tableCell', 'tableHeader'];
+        const { Extension } = tiptap.core;
+        const { Plugin } = tiptap.pm.state;
+
+        return Extension.create({
+            name: 'portfolioTranslationIds',
+
+            addGlobalAttributes() {
+                return [{
+                    types: blockTypes,
+                    attributes: {
+                        translationId: {
+                            default: null,
+                            rendered: false,
+                            keepOnSplit: false,
+                        },
+                    },
+                }];
+            },
+
+            onCreate() {
+                this.editor.view.dispatch(this.editor.state.tr.setMeta('portfolioTranslationInit', true));
+            },
+
+            addProseMirrorPlugins() {
+                return [new Plugin({
+                    appendTransaction(transactions, previous, current) {
+                        if (!transactions.some(transaction => transaction.docChanged || transaction.getMeta('portfolioTranslationInit'))) return null;
+
+                        // If a copy was pasted before its original, preserve the identity
+                        // at the original node's mapped position.
+                        const originals = new Map();
+                        previous.doc.descendants((node, position) => {
+                            const id = node.attrs.translationId;
+                            if (!id) return;
+                            let mapped = position;
+                            for (const transaction of transactions) {
+                                mapped = transaction.mapping.map(mapped, 1);
+                            }
+                            if (current.doc.nodeAt(mapped)?.attrs.translationId === id) {
+                                originals.set(id, mapped);
+                            }
+                        });
+
+                        const seen = new Set();
+                        const update = current.tr;
+                        current.doc.descendants((node, position) => {
+                            if (!blockTypes.includes(node.type.name)) return;
+                            const id = node.attrs.translationId;
+                            if (id && !seen.has(id) && (!originals.has(id) || originals.get(id) === position)) {
+                                seen.add(id);
+                                return;
+                            }
+
+                            const replacement = crypto.randomUUID();
+                            seen.add(replacement);
+                            update.setNodeMarkup(position, undefined, { ...node.attrs, translationId: replacement });
+                        });
+
+                        return update.docChanged ? update : null;
+                    },
+                })];
+            },
+        });
+    });
+});

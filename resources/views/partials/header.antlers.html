@@ -2,7 +2,7 @@
     <div class="site-container site-header__inner">
         {{ if is_homepage }}<span class="site-header__identity-anchor" data-home-dock aria-hidden="true">Jack Ruder</span>{{ else }}<span class="site-header__identity-slot">{{ partial:components/wordmark href="/" classes="site-header__wordmark semantic-link text-2xl" }}</span>{{ /if }}
 
-        <nav class="site-header__nav" aria-label="Direktnavigation">
+        <nav class="site-header__nav" aria-label="{{ trans:portfolio.direct_navigation }}">
             {{ nav:main max_depth="1" }}
                 {{ if url == '/projekte' || url == '/cv' || url == '/lebenslauf' }}
                     <a href="{{ url }}"{{ if is_current }} aria-current="page"{{ /if }}>{{ title }}</a>
@@ -10,8 +10,12 @@
             {{ /nav:main }}
         </nav>
 
+        {{ portfolio_locale:alternates }}
+            {{ unless active }}<a href="{{ path }}" lang="{{ code }}" hreflang="{{ code }}">{{ name }}</a>{{ /unless }}
+        {{ /portfolio_locale:alternates }}
+
         <button class="btn btn-secondary site-header__menu" type="button" data-menu-trigger aria-expanded="false" aria-controls="site-menu">
-            Menü
+            {{ trans:portfolio.menu }}
         </button>
     </div>
 </header>

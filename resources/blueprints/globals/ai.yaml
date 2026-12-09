@@ -1,0 +1,13 @@
+tabs:
+  main:
+    display: AI
+    sections:
+      -
+        fields:
+          -
+            handle: model
+            field:
+              type: translation_model
+              display: OpenRouter-Modell
+              instructions: Die verfügbaren Modelle werden serverseitig konfiguriert.
+              clearable: true

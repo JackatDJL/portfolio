@@ -7,10 +7,10 @@ use App\Support\ApplicationData;
 use App\Support\CvNavigation;
 use App\Support\CvPdfRenderer;
 use App\Support\CvProfileContentResolver;
+use App\Support\I18n\CvLocale;
 use App\Support\SignatureSecurityPattern;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Carbon;
 use Statamic\Facades\Entry;
 use Statamic\Facades\GlobalSet;
 use Statamic\View\View;
@@ -20,6 +20,11 @@ final class CvPageController extends Controller
     public function show(CvProfileContentResolver $resolver, SignatureSecurityPattern $patterns): Response
     {
         return $this->render($resolver->resolve(), $patterns);
+    }
+
+    public function translated(string $locale, CvProfileContentResolver $resolver, SignatureSecurityPattern $patterns): Response
+    {
+        return $this->render($resolver->resolve(locale: $locale), $patterns);
     }
 
     public function profile(Request $request, string $profile, CvProfileContentResolver $resolver, SignatureSecurityPattern $patterns): Response
@@ -91,11 +96,18 @@ final class CvPageController extends Controller
             (string) $cv->value('signature_pattern_density', 'balanced'),
         ) : null;
 
-        return response((new View)
+        $locale = $resolved['language'] ?? 'de';
+        $previousLocale = app()->getLocale();
+        app()->setLocale($locale);
+
+        try {
+            return response((new View)
             ->template(! $application && $resolved['profile'] ? 'cv/profile' : 'cv/show')
             ->layout('layout')
             ->with([
-                'title' => 'Lebenslauf',
+                'title' => __('cv.title'),
+                'portfolio_language' => $locale,
+                'cv_month_format' => CvLocale::monthFormat($locale),
                 'cv_resolved' => $resolved,
                 'profile_title' => $resolved['profile']['title'] ?? null,
                 'recipient_name' => $resolved['profile']['recipient'] ?? null,
@@ -106,8 +118,11 @@ final class CvPageController extends Controller
                 'cv_signature_public_example' => $cv?->value('signature_public_source', 'font') === 'example',
                 'cv_private_signature_enabled' => $signatureEnabled,
                 'cv_signature_place' => trim((string) $cv?->value('print_place', '')) ?: (string) ($resolved['public_identity']['location'] ?? ''),
-                'cv_signature_date' => $application ? Carbon::parse(ApplicationData::date($application))->locale('de')->translatedFormat('j. F Y') : (trim((string) $cv?->value('print_date', '')) ?: Carbon::now()->locale('de')->translatedFormat('j. F Y')),
+                'cv_signature_date' => $application ? CvLocale::date(ApplicationData::date($application), $locale) : (trim((string) $cv?->value('print_date', '')) ?: CvLocale::date(null, $locale)),
             ])
-            ->render());
+            ->render())->header('Content-Language', $locale);
+        } finally {
+            app()->setLocale($previousLocale);
+        }
     }
 }

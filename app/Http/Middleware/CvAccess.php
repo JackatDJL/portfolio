@@ -9,7 +9,7 @@ final class CvAccess
 {
     public function handle(Request $request, Closure $next)
     {
-        if (! $request->is('cv', 'cv/*') && ! $request->query->has('cv_return')) {
+        if (! $request->is('cv', 'cv/*', 'en/cv', 'en/cv/*', 'ja/cv', 'ja/cv/*') && ! $request->query->has('cv_return')) {
             return $next($request);
         }
         $path = '/'.trim($request->path(), '/');

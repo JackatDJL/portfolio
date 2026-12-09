@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
+use Statamic\Facades\StaticCache;
 use Symfony\Component\Process\Process;
 
 final class PortfolioContentSync
@@ -1326,6 +1327,7 @@ final class PortfolioContentSync
             throw new ContentSyncFailure('Statamic Stache warm failed after content integration; the pending marker was retained for retry.');
         }
 
+        StaticCache::flush();
         @unlink($marker);
         Log::info('Statamic Stache cleared and warmed after remote editorial content changed.');
     }

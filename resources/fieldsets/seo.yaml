@@ -7,7 +7,7 @@ sections:
         handle: seo_title
         field:
           placeholder: 'Neue Seite'
-          type: text
+          type: translated_text
           display: Titel
           width: 50
       -
@@ -24,7 +24,7 @@ sections:
       -
         handle: seo_description
         field:
-          type: textarea
+          type: translated_textarea
           display: Beschreibung
       -
         handle: noindex

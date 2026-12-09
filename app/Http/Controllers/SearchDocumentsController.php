@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\I18n\CvLocale;
+use App\Support\I18n\PublishedTranslations;
 use App\Support\SearchPath;
 use Illuminate\Http\Response;
 use Statamic\Facades\Entry;
@@ -12,7 +14,7 @@ class SearchDocumentsController extends Controller
     private const PUBLIC_COLLECTIONS = ['pages', 'projects', 'posts', 'publications', 'education', 'experience'];
 
     /** Returns an XML sitemap of published, indexable routes and collection entries. */
-    public function sitemap(): Response
+    public function sitemap(PublishedTranslations $translations): Response
     {
         $baseUrl = $this->baseUrl();
         $globals = GlobalSet::findByHandle('search_agent_optimization')?->inDefaultSite();
@@ -35,6 +37,19 @@ class SearchDocumentsController extends Controller
                 }
 
                 $paths[] = $path;
+                foreach ($translations->alternates($entry) as $alternate) {
+                    if (! in_array($alternate, $noindexRoutes, true)) {
+                        $paths[] = $alternate;
+                    }
+                }
+            }
+        }
+
+        if (! in_array('/cv', $noindexRoutes, true)) {
+            foreach (CvLocale::publicAlternates() as $alternate) {
+                if (! in_array($alternate, $noindexRoutes, true)) {
+                    $paths[] = $alternate;
+                }
             }
         }
 
@@ -55,7 +70,7 @@ class SearchDocumentsController extends Controller
 
         return response($writer->outputMemory(), 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=300',
+            'Cache-Control' => 'public, no-cache',
         ]);
     }
 

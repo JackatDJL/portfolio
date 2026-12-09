@@ -30,6 +30,17 @@ class SearchMetadata extends Tags
         $path = SearchPath::normalize(request()->getPathInfo()) ?? '/';
         $canonical = $baseUrl.$path;
 
+        $language = (string) ($this->plainValue($this->context->get('portfolio_language')) ?: 'de');
+        $ogLocale = match ($language) {
+            'de' => 'de_DE',
+            'en' => 'en_US',
+            'ja' => 'ja_JP',
+            default => $language,
+        };
+        $sourcePath = $language !== 'de' && str_starts_with($path.'/', '/'.$language.'/')
+            ? (substr($path, strlen($language) + 1) ?: '/')
+            : $path;
+
         $seoTitle = $this->plainValue($this->context->get('seo_title'));
         $title = trim((string) ($seoTitle ?: $this->plainValue($this->context->get('title')) ?: $this->plainValue($site['name'] ?? null) ?: 'Jack Ruder'));
         $siteName = (string) ($this->plainValue($site['name'] ?? null) ?: 'Jack Ruder');
@@ -50,7 +61,7 @@ class SearchMetadata extends Tags
         $image = $this->imageUrl($this->context->get('seo_image'), $baseUrl)
             ?: $this->imageUrl($seo['default_og_image'] ?? null, $baseUrl);
         $noindex = filter_var($this->plainValue($this->context->get('noindex')) ?? false, FILTER_VALIDATE_BOOLEAN)
-            || in_array($path, SearchPath::normalizeList($seo['noindex_routes'] ?? []), true)
+            || array_intersect([$path, $sourcePath], SearchPath::normalizeList($seo['noindex_routes'] ?? [])) !== []
             || $this->plainValue($this->context->get('project_status')) === 'confidential';
         $collection = $this->context->get('collection');
         $collection = is_object($collection) && method_exists($collection, 'handle') ? $collection->handle() : (string) $collection;
@@ -67,7 +78,7 @@ class SearchMetadata extends Tags
             '<link rel="canonical" href="'.e($canonical).'">',
             '<meta name="robots" content="'.($noindex ? 'noindex, nofollow' : 'index, follow').'">',
             '<meta property="og:type" content="'.$type.'">',
-            '<meta property="og:locale" content="de_DE">',
+            '<meta property="og:locale" content="'.e($ogLocale).'">',
             '<meta property="og:site_name" content="'.e($siteName).'">',
             '<meta property="og:title" content="'.e($title).'">',
             $description !== '' ? '<meta property="og:description" content="'.e($description).'">' : '',

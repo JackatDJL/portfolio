@@ -9,6 +9,20 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class CvPdfController extends Controller
 {
+    public function translated(Request $request, CvPdfRenderer $renderer, string $locale): BinaryFileResponse
+    {
+        abort_if($request->query->has('token') || $request->query->has('cv'), 404);
+        $pdf = $renderer->render(locale: $locale);
+
+        return response()->file($pdf, [
+            'Content-Type' => 'application/pdf',
+            'Content-Language' => $locale,
+            'Cache-Control' => 'private, no-store',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Robots-Tag' => 'noindex, nofollow, noarchive',
+        ]);
+    }
+
     public function __invoke(Request $request, CvPdfRenderer $renderer, ?string $profile = null): BinaryFileResponse
     {
         $path = '/cv'.($profile ? '/'.$profile : '');
