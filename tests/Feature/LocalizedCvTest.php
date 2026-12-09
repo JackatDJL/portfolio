@@ -24,7 +24,8 @@ final class LocalizedCvTest extends TestCase
             ->published(true)->data(['title' => 'English profile', 'content_template' => [$template->id()]]);
         $profile->save();
         $paths = storage_path('app/private/translations/test-'.Str::uuid().'.lock');
-        config(['content-sync.lock_path' => $paths]);
+        $directory = storage_path('app/private/translations/test-'.Str::uuid());
+        config(['content-sync.lock_path' => $paths, 'portfolio-i18n.published_path' => $directory]);
 
         $store = app(TranslationStore::class);
         $published = [];
@@ -52,7 +53,7 @@ final class LocalizedCvTest extends TestCase
                     ];
                 }
                 if ($snapshot) {
-                    $store->publish($reference, 'en', '', $snapshot);
+                    $store->publish($reference, 'en', $store->draft($reference, 'en')['revision'], $snapshot);
                     $published[] = $reference;
                 }
             }
@@ -75,6 +76,7 @@ final class LocalizedCvTest extends TestCase
             foreach ($published as $reference) {
                 $store->unpublish($reference, 'en');
             }
+            File::deleteDirectory($directory);
             File::delete($paths);
             $profile->delete();
             $template->delete();

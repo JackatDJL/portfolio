@@ -29,4 +29,10 @@ return [
     'signature' => '署名欄',
     'place_date' => '場所と日付',
     'personal_details' => '個人情報',
+    'milestone_project' => 'プロジェクト',
+    'milestone_competition' => '大会',
+    'milestone_volunteering' => 'ボランティア',
+    'milestone_organisation' => '組織',
+    'milestone_technical' => '技術',
+    'milestone_personal' => '個人',
 ];

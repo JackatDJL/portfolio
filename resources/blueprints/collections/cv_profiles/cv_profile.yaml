@@ -51,7 +51,7 @@ tabs:
             field:
               type: cv_output_language
               display: Ausgabesprache
-              placeholder: Sprache der Vorlage übernehmen
+              placeholder: Vorlagensprache bei Erstellung, sonst Deutsch
               clearable: true
           - handle: interactive_timeline
             field:

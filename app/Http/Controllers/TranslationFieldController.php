@@ -91,15 +91,16 @@ final class TranslationFieldController
         $fields = $this->editorial->fields($reference);
         abort_if($fields === [], 422, 'Es gibt keine übersetzbaren Inhalte.');
         $snapshot = [];
+        $approved = $this->store->published($reference, $locale) ?? [];
         foreach ($fields as $field => $source) {
-            $record = $draft['fields'][$field] ?? null;
+            $record = $draft['fields'][$field] ?? $approved[$field] ?? null;
             $hash = $this->fingerprint($source);
             abort_unless(($record['source'] ?? null) === $hash, 422, 'Unvollständige oder veraltete Übersetzung.');
             $text = $this->fieldText->leaves($field, $source);
             $translations = $record['translations'] ?? [];
             abort_if(array_diff_key($text, $translations) !== [], 422, 'Unvollständige Übersetzung.');
             $hashes = array_map(fn (string $leaf) => hash('sha256', $leaf), $text);
-            abort_unless(($record['source_leaves'] ?? null) === $hashes, 422, 'Veraltete Abschnitte müssen geprüft werden.');
+            abort_unless(($record['source_leaves'] ?? $hashes) === $hashes, 422, 'Veraltete Abschnitte müssen geprüft werden.');
             $snapshot[$field] = [
                 'source' => $hash,
                 'source_leaves' => $hashes,

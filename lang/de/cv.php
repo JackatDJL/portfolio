@@ -29,4 +29,10 @@ return [
     'signature' => 'Unterschriftsbereich',
     'place_date' => 'Ort und Datum',
     'personal_details' => 'Persönliche Angaben',
+    'milestone_project' => 'Projekt',
+    'milestone_competition' => 'Wettbewerb',
+    'milestone_volunteering' => 'Ehrenamt',
+    'milestone_organisation' => 'Organisation',
+    'milestone_technical' => 'Technik',
+    'milestone_personal' => 'Persönlich',
 ];

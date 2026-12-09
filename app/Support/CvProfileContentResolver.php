@@ -33,12 +33,6 @@ final class CvProfileContentResolver
         }
 
         $language = CvLocale::normalize($profile ? $profile->value('output_language') : $locale);
-        if ($language !== Languages::SOURCE) {
-            $cvFields = $this->translations->fields('global--cv', $language);
-            abort_unless($cvFields !== null, 404);
-            $cv = (clone $cv)->merge($cvFields);
-        }
-
         $sourceMode = $profile?->value('source_mode') ?: 'custom';
         if (! in_array($sourceMode, ['custom', 'template_override', 'template_only'], true)) {
             $sourceMode = 'custom';
@@ -46,6 +40,12 @@ final class CvProfileContentResolver
         $template = $this->referencedEntry($profile?->value('content_template'));
         if ($template && ($template->collectionHandle() !== 'cv_profile_templates' || ! $template->published())) {
             $template = null;
+        }
+
+        if ($language !== Languages::SOURCE && $sourceMode === 'custom') {
+            $cvFields = $this->translations->fields('global--cv', $language);
+            abort_unless($cvFields !== null, 404);
+            $cv = (clone $cv)->merge($cvFields);
         }
 
         $sections = [];

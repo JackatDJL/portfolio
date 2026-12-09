@@ -29,4 +29,10 @@ return [
     'signature' => 'Signature area',
     'place_date' => 'Place and date',
     'personal_details' => 'Personal details',
+    'milestone_project' => 'Project',
+    'milestone_competition' => 'Competition',
+    'milestone_volunteering' => 'Volunteering',
+    'milestone_organisation' => 'Organisation',
+    'milestone_technical' => 'Technology',
+    'milestone_personal' => 'Personal',
 ];

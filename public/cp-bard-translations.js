@@ -14,6 +14,15 @@ Statamic.booting(() => {
         return result;
     }
 
+    async function revisionForSave(url, original) {
+        const latest = await request(url);
+        if (latest.fingerprint !== original.fingerprint
+            || JSON.stringify(latest.draft ?? latest.published) !== JSON.stringify(original.draft ?? original.published)) {
+            throw new Error('Das Feld wurde zwischenzeitlich geändert. Bitte Übersetzung erneut öffnen.');
+        }
+        return latest.revision;
+    }
+
     function contentReference(value) {
         const [type, id] = String(value ?? '').split('::');
         if (!id) return null;
@@ -104,7 +113,7 @@ Statamic.booting(() => {
             async save() {
                 await this.run(async () => {
                     await request(this.fieldUrl, 'PATCH', {
-                        revision: this.model.revision,
+                        revision: await revisionForSave(this.fieldUrl, this.model),
                         source: this.model.fingerprint,
                         translations: this.texts,
                         confirmed: Object.keys(this.confirmed),
@@ -116,7 +125,7 @@ Statamic.booting(() => {
             async setPublished(published) {
                 await this.run(async () => {
                     const url = endpoint() + '/' + [this.reference, this.language.code].map(encodeURIComponent).join('/');
-                    await request(url, published ? 'POST' : 'DELETE', published ? { revision: this.model.revision } : undefined);
+                    await request(url, published ? 'POST' : 'DELETE', published ? { revision: await revisionForSave(this.fieldUrl, this.model) } : undefined);
                     await this.reload();
                     this.message = published ? 'Sprachfassung veröffentlicht.' : 'Sprachfassung zurückgezogen.';
                 });
@@ -132,7 +141,7 @@ Statamic.booting(() => {
             },
         },
         render() {
-            if (!this.reference || this.variant === 'floating') return null;
+            if (!this.reference || this.variant === 'floating' || this.bard?.fieldPathKeys?.length > 1) return null;
             const label = this.language?.name ?? 'Deutsch';
             const missing = this.model && !Object.values(this.texts).some(value => value?.trim()) && !this.model.published;
             const toolbar = h('div', { class: 'portfolio-translation-toolbar' }, [
@@ -254,7 +263,7 @@ Statamic.booting(() => {
                 async save(column) {
                     await this.run(async () => {
                         await request(this.url(column.code), 'PATCH', {
-                            revision: column.state.revision,
+                            revision: await revisionForSave(this.url(column.code), column.state),
                             source: column.state.fingerprint,
                             translations: column.values,
                             confirmed: Object.keys(column.confirmed),
@@ -266,7 +275,7 @@ Statamic.booting(() => {
                 async publish(column, visible) {
                     await this.run(async () => {
                         const url = endpoint() + '/' + [this.reference, column.code].map(encodeURIComponent).join('/');
-                        await request(url, visible ? 'POST' : 'DELETE', visible ? { revision: column.state.revision } : undefined);
+                        await request(url, visible ? 'POST' : 'DELETE', visible ? { revision: await revisionForSave(this.url(column.code), column.state) } : undefined);
                         await this.refresh(column);
                         this.message = visible ? 'Sprachfassung veröffentlicht.' : 'Veröffentlichung zurückgezogen.';
                     });

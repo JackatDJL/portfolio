@@ -12,6 +12,9 @@ final class LocalizedEntryController
     public function __invoke(Request $request, PublishedTranslations $translations, string $locale, ?string $path = null)
     {
         $source = Entry::findByUri('/'.trim($path ?? '', '/'));
+        if ($source instanceof \Statamic\Structures\Page) {
+            $source = $source->entry();
+        }
         abort_unless($source && $localized = $translations->entry($source, $locale), 404);
 
         $localized->setSupplement('portfolio_language', $locale);

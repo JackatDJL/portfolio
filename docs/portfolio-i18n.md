@@ -8,7 +8,7 @@ Open a target language from the arrow in Bard or from **Übersetzungen** on a su
 
 The sparkle action reads a single explicitly allowed field from the server. It creates a draft only when the target field is empty. Draft saves check the previous revision, and publication checks that every translatable field has text for the current source. Source changes make a published version unavailable until its translation is updated and approved again.
 
-A translation draft uses a private file under `storage/app/private/translations`. An approved snapshot uses `content/translations/{reference}.{language}.json`. Its reference is the Statamic entry ID or global handle, and its fields contain approved text, source fingerprints and section identities. Only approved text enters the existing Portfolio Content Sync. Keep the private storage mount in backups to preserve drafts across restores. Sync validates the snapshot structure and rebuilds the Stache after importing remote editorial changes.
+A translation draft uses a private file under `storage/app/private/translations`. An approved snapshot uses `content/translations/{reference}.{language}.json`. Its reference is the Statamic entry ID or global handle, and its fields contain approved text, source fingerprints and section identities. Only approved text enters the existing Portfolio Content Sync. Keep the private storage mount in backups to preserve drafts across restores. Content Sync checks imported translation snapshots before integrating them and rebuilds the Stache after importing remote editorial changes. The frontend skips malformed snapshots.
 
 ## Provider configuration
 

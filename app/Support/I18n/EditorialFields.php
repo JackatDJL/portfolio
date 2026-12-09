@@ -9,7 +9,7 @@ final class EditorialFields
 {
     private const ENTRIES = [
         'posts' => ['title', 'summary', 'content', 'seo_title', 'seo_description'],
-        'projects' => ['title', 'summary', 'content', 'seo_title', 'seo_description'],
+        'projects' => ['title', 'summary', 'internship_summary', 'content', 'seo_title', 'seo_description'],
         'experience' => ['title', 'summary', 'period_label', 'body', 'links'],
         'education' => ['title', 'programme', 'summary', 'content', 'seo_title', 'seo_description'],
         'publications' => ['title', 'abstract', 'content', 'seo_title', 'seo_description'],
@@ -60,7 +60,7 @@ final class EditorialFields
             $owner = Entry::find($id);
             $allowed = $owner ? self::ENTRIES[$owner->collectionHandle()] ?? [] : [];
             abort_unless($owner && $owner->status() === 'published' && $owner->value('project_status') !== 'confidential'
-                && ! $owner->private() && ! $owner->value('profile_only', false)
+                && ! $owner->private()
                 && ! $owner->value('protect') && ! config('statamic.protect.default'), 404);
         } else {
             abort_unless($type === 'global' && isset(self::GLOBALS[$id]), 404);

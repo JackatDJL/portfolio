@@ -68,6 +68,9 @@ final class BardText
                         $visit($leaf, $setKey.'/'.$field);
                     }
                 }
+                if (in_array($set, ['callout', 'wide_content'], true) && is_array($values['body'] ?? null)) {
+                    $this->visit($values['body'], $setKey.'/body', $visit);
+                }
                 unset($values);
 
                 continue;

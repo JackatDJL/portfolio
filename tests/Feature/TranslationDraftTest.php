@@ -82,6 +82,8 @@ final class TranslationDraftTest extends TestCase
             $this->assertStringNotContainsString('Ein Titel', File::get($publishedPath));
             $this->deleteJson($publicationUrl)->assertOk()->assertJsonPath('published', false);
             $this->assertFileDoesNotExist($publishedPath);
+            $this->postJson($publicationUrl, ['revision' => $created->json('revision')])->assertConflict();
+            $this->assertFileDoesNotExist($publishedPath);
             $this->assertSame('Ein Titel', Entry::find($entry->id())->value('title'));
         } finally {
             $entry->delete();

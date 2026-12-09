@@ -46,6 +46,11 @@ final class TranslationStore
     public function unpublish(string $reference, string $locale): void
     {
         $this->locked(function () use ($reference, $locale) {
+            $draft = $this->draft($reference, $locale);
+            if ($draft['revision'] !== '') {
+                $draft['revision'] = (string) Str::uuid();
+                $this->write($this->draftPath($reference, $locale), $draft, private: true);
+            }
             $path = $this->publishedPath($reference, $locale);
             if (is_file($path) && ! unlink($path)) {
                 throw new RuntimeException('Could not remove the published translation.');
@@ -74,7 +79,7 @@ final class TranslationStore
 
     private function publishedPath(string $reference, string $locale): string
     {
-        return base_path('content/translations/'.$this->filename($reference, $locale));
+        return rtrim(config('portfolio-i18n.published_path'), '/').'/'.$this->filename($reference, $locale);
     }
 
     private function filename(string $reference, string $locale): string

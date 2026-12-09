@@ -23,7 +23,7 @@ tabs:
           -
             handle: internship_summary
             field:
-              type: textarea
+              type: translated_textarea
               display: Kurzbeschreibung für Praktikums-CVs
   sidebar:
     display: Sidebar

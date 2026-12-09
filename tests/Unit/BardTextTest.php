@@ -31,4 +31,24 @@ final class BardTextTest extends TestCase
         $this->assertSame('First', $result[3]['content'][0]['text']);
         $this->assertSame($link, $result[3]['content'][0]['marks']);
     }
+
+    public function test_nested_set_body_text_is_translated_without_replacing_the_set(): void
+    {
+        $document = [[
+            'type' => 'set',
+            'attrs' => ['id' => 'note-1', 'values' => [
+                'type' => 'callout',
+                'variant' => 'note',
+                'body' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Hinweis']]]],
+            ]],
+        ]];
+        $text = new BardText;
+        $leaves = $text->leaves($document);
+        $this->assertSame(['Hinweis'], array_values($leaves));
+        $result = $text->apply($document, array_fill_keys(array_keys($leaves), 'Note'));
+
+        $this->assertSame('Note', $result[0]['attrs']['values']['body'][0]['content'][0]['text']);
+        $this->assertSame('note-1', $result[0]['attrs']['id']);
+        $this->assertSame('note', $result[0]['attrs']['values']['variant']);
+    }
 }
