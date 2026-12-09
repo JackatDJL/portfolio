@@ -42,6 +42,10 @@ Statamic.booting(() => {
         return Array.from(new Uint8Array(bytes), part => part.toString(16).padStart(2, '0')).join('');
     }
 
+    function sourceBlockId(key) {
+        return key.match(/@([a-f0-9-]{36})\//g)?.at(-1)?.slice(1, -1) ?? null;
+    }
+
     Statamic.$components.register('PortfolioTranslationToolbar', {
         props: ['bard', 'editor', 'variant'],
         data: () => ({
@@ -53,6 +57,7 @@ Statamic.booting(() => {
             confirmed: {},
             fingerprints: {},
             split: null,
+            splitId: crypto.randomUUID(),
             busy: false,
             message: '',
         }),
@@ -65,6 +70,12 @@ Statamic.booting(() => {
         methods: {
             close() {
                 this.split?.classList.remove('portfolio-translation-split');
+                this.split?.removeAttribute('data-portfolio-translation-split');
+                this.editor?.view.dom.querySelectorAll('[data-portfolio-source-status], [data-portfolio-translation-focus]')
+                    .forEach(node => {
+                        node.removeAttribute('data-portfolio-source-status');
+                        node.removeAttribute('data-portfolio-translation-focus');
+                    });
                 this.split = null;
                 this.language = null;
                 this.model = null;
@@ -98,6 +109,7 @@ Statamic.booting(() => {
                 if (this.model) {
                     this.split = this.editor.view.dom.parentElement.parentElement;
                     this.split.classList.add('portfolio-translation-split');
+                    this.split.setAttribute('data-portfolio-translation-split', this.splitId);
                 }
             },
             async reload() {
@@ -140,6 +152,22 @@ Statamic.booting(() => {
                     this.message = published ? 'Sprachfassung veröffentlicht.' : 'Sprachfassung zurückgezogen.';
                 });
             },
+            sourceStyle() {
+                const statusByBlock = new Map();
+                const priority = { current: 0, stale: 1, missing: 2 };
+                for (const key of Object.keys(this.model.text)) {
+                    const id = sourceBlockId(key);
+                    if (!id) continue;
+                    const status = this.status(key);
+                    const previous = statusByBlock.get(id);
+                    if (!previous || priority[status] > priority[previous]) statusByBlock.set(id, status);
+                }
+                const colors = { current: '#15803d', stale: '#a16207', missing: '#b91c1c' };
+                return Array.from(statusByBlock, ([id, status]) =>
+                    '[data-portfolio-translation-split="' + this.splitId + '"] '
+                    + '[data-portfolio-translation-id="' + id + '"] { box-shadow: inset .2rem 0 ' + colors[status] + '; }'
+                ).join('\n');
+            },
             status(key) {
                 if (!this.texts[key]?.trim()) return 'missing';
                 const active = this.model.draft ?? this.model.published;
@@ -178,13 +206,17 @@ Statamic.booting(() => {
             const rows = Object.entries(this.model.text).map(([key, source], index) => {
                 const status = this.status(key);
                 const id = 'translation-' + this.editor.instanceId + '-' + index;
-                return h('div', { key }, [
+                const block = sourceBlockId(key);
+                const findSource = () => block && this.editor.view.dom.querySelector('[data-portfolio-translation-id="' + block + '"]');
+                return h('div', { key, class: 'portfolio-translation-row' }, [
                     h('label', { id }, descriptions[status] + ' · ' + source),
                     h('div', {
                         class: 'portfolio-translation-leaf', contenteditable: this.busy ? 'false' : 'plaintext-only',
                         role: 'textbox', 'aria-labelledby': id, 'aria-multiline': 'true',
                         'data-status': status, lang: this.language.code,
+                        onFocus: () => findSource()?.setAttribute('data-portfolio-translation-focus', ''),
                         onBlur: event => {
+                            findSource()?.removeAttribute('data-portfolio-translation-focus');
                             const value = event.currentTarget.innerText;
                             if (value !== (this.texts[key] ?? '')) this.confirmed[key] = true;
                             this.texts[key] = value;
@@ -198,6 +230,7 @@ Statamic.booting(() => {
             return [toolbar, h(Teleport, { to: this.split }, h('section', {
                 class: 'portfolio-translation-panel', 'aria-label': label,
             }, [
+                h('style', this.sourceStyle()),
                 ...rows,
                 h('button', { type: 'button', disabled: this.busy, onClick: () => this.save() }, 'Entwurf speichern'),
                 this.model.publication_changed && h('button', {
@@ -373,7 +406,9 @@ Statamic.booting(() => {
                     attributes: {
                         translationId: {
                             default: null,
-                            rendered: false,
+                            renderHTML: attributes => attributes.translationId
+                                ? { 'data-portfolio-translation-id': attributes.translationId }
+                                : {},
                             keepOnSplit: false,
                         },
                     },

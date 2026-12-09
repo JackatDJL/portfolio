@@ -114,3 +114,8 @@
     .portfolio-global-translation__divider:enabled .portfolio-global-translation__sparkle { display: inline; }
     .portfolio-global-translation__divider:enabled .portfolio-global-translation__arrow { display: none; }
 }
+
+.portfolio-translation-split [data-portfolio-translation-focus] {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
