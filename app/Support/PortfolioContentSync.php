@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Support\I18n\TranslationSnapshot;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
+use Statamic\Facades\StaticCache;
 use Symfony\Component\Process\Process;
 
 final class PortfolioContentSync
@@ -888,6 +890,7 @@ final class PortfolioContentSync
             $candidateHead = $this->revParse('HEAD', $this->candidatePath);
             $integratedContent = $this->pathsChanged($root, $rootHead, $candidateHead);
             if ($candidateHead !== $rootHead) {
+                $this->validateImportedTranslations($rootHead, $candidateHead);
                 if ($integratedContent) {
                     $this->writeStachePendingMarker();
                 }
@@ -933,6 +936,22 @@ final class PortfolioContentSync
     }
 
     /** @param list<string> $status */
+    private function validateImportedTranslations(string $before, string $after): void
+    {
+        $paths = $this->git([
+            'diff', '--name-only', '--diff-filter=ACMRT', '-z', $before, $after, '--', 'content/translations/',
+        ], $this->candidatePath)->getOutput();
+
+        foreach (array_filter(explode("\0", $paths)) as $path) {
+            $file = $this->candidatePath.'/'.$path;
+            if (! preg_match('#^content/translations/(entry|global)--[a-z0-9_-]+\.[a-z]{2,3}\.json$#D', $path)
+                || ! is_file($file) || is_link($file)
+                || TranslationSnapshot::decode((string) file_get_contents($file)) === null) {
+                throw new ContentSyncFailure('A candidate translation snapshot is invalid. No remote content was integrated.');
+            }
+        }
+    }
+
     private function dryRun(array $status): array
     {
         $remote = (string) config('content-sync.remote');
@@ -1326,6 +1345,7 @@ final class PortfolioContentSync
             throw new ContentSyncFailure('Statamic Stache warm failed after content integration; the pending marker was retained for retry.');
         }
 
+        StaticCache::flush();
         @unlink($marker);
         Log::info('Statamic Stache cleared and warmed after remote editorial content changed.');
     }

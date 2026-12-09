@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\I18n\CvLocale;
+use App\Support\I18n\Languages;
+use App\Support\I18n\LocalizedLanding;
+use App\Support\I18n\PublishedTranslations;
 use App\Support\SearchPath;
 use Illuminate\Http\Response;
 use Statamic\Facades\Entry;
@@ -12,7 +16,7 @@ class SearchDocumentsController extends Controller
     private const PUBLIC_COLLECTIONS = ['pages', 'projects', 'posts', 'publications', 'education', 'experience'];
 
     /** Returns an XML sitemap of published, indexable routes and collection entries. */
-    public function sitemap(): Response
+    public function sitemap(PublishedTranslations $translations): Response
     {
         $baseUrl = $this->baseUrl();
         $globals = GlobalSet::findByHandle('search_agent_optimization')?->inDefaultSite();
@@ -21,6 +25,32 @@ class SearchDocumentsController extends Controller
             ->reject(fn ($path) => in_array($path, $noindexRoutes, true))
             ->values()
             ->all();
+
+        foreach (array_keys(LocalizedIndexController::INDEXES) as $index) {
+            if (in_array('/'.$index, $noindexRoutes, true)) {
+                continue;
+            }
+
+            foreach (app(Languages::class)->targets() as $locale) {
+                $path = '/'.$locale.'/'.$index;
+                if (! in_array($path, $noindexRoutes, true)) {
+                    $paths[] = $path;
+                }
+            }
+        }
+
+        foreach (array_keys(LocalizedLanding::ROUTES) as $index) {
+            if (in_array('/'.$index, $noindexRoutes, true)) {
+                continue;
+            }
+
+            foreach (app(Languages::class)->targets() as $locale) {
+                $path = '/'.$locale.($index === '' ? '' : '/'.$index);
+                if (! in_array($path, $noindexRoutes, true) && app(LocalizedLanding::class)->available($index, $locale)) {
+                    $paths[] = $path;
+                }
+            }
+        }
 
         foreach (self::PUBLIC_COLLECTIONS as $collection) {
             foreach (Entry::query()->where('collection', $collection)->get() as $entry) {
@@ -35,6 +65,19 @@ class SearchDocumentsController extends Controller
                 }
 
                 $paths[] = $path;
+                foreach ($translations->alternates($entry) as $alternate) {
+                    if (! in_array($alternate, $noindexRoutes, true)) {
+                        $paths[] = $alternate;
+                    }
+                }
+            }
+        }
+
+        if (! in_array('/cv', $noindexRoutes, true)) {
+            foreach (CvLocale::publicAlternates() as $alternate) {
+                if (! in_array($alternate, $noindexRoutes, true)) {
+                    $paths[] = $alternate;
+                }
             }
         }
 
@@ -55,7 +98,7 @@ class SearchDocumentsController extends Controller
 
         return response($writer->outputMemory(), 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=300',
+            'Cache-Control' => 'public, no-cache',
         ]);
     }
 

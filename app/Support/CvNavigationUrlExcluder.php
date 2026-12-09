@@ -14,7 +14,10 @@ final class CvNavigationUrlExcluder implements UrlExcluder
     {
         parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $query);
 
-        return array_key_exists('cv_return', $query)
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        return preg_match('#^/(?:[a-z]{2,3}/)?cv(?:/|$)#D', $path) === 1
+            || array_key_exists('cv_return', $query)
             || array_key_exists('hero', $query)
             || $this->defaults->isExcluded($url);
     }

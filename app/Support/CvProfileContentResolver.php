@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Support\I18n\CvLocale;
+use App\Support\I18n\Languages;
+use App\Support\I18n\PublishedTranslations;
 use Illuminate\Support\HtmlString;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as Entries;
@@ -12,7 +15,9 @@ final class CvProfileContentResolver
 {
     private const SECTIONS = ['about', 'knowledge', 'soft_skills', 'projects', 'publications', 'milestones'];
 
-    public function resolve(?string $profileSlug = null, bool $allowUnpublishedProfile = false): array
+    public function __construct(private readonly PublishedTranslations $translations) {}
+
+    public function resolve(?string $profileSlug = null, bool $allowUnpublishedProfile = false, ?string $locale = null, array $applicationSections = []): array
     {
         $cv = GlobalSet::find('cv')?->inDefaultSite();
         $site = GlobalSet::find('site')?->inDefaultSite();
@@ -27,6 +32,7 @@ final class CvProfileContentResolver
             abort(404);
         }
 
+        $language = CvLocale::normalize($profile ? $profile->value('output_language') : $locale);
         $sourceMode = $profile?->value('source_mode') ?: 'custom';
         if (! in_array($sourceMode, ['custom', 'template_override', 'template_only'], true)) {
             $sourceMode = 'custom';
@@ -36,8 +42,26 @@ final class CvProfileContentResolver
             $template = null;
         }
 
+        if ($language !== Languages::SOURCE && $sourceMode === 'custom') {
+            $inherited = array_filter(['about', 'knowledge', 'soft_skills'], fn (string $handle) =>
+                ! in_array($handle, $applicationSections, true)
+                && $this->sectionSelection($profile, $sourceMode, $handle) === 'inherit'
+                && ! empty($cv->value($handle))
+            );
+            if ($inherited !== []) {
+                $cvFields = $this->translations->fields('global--cv', $language, $inherited);
+                abort_unless($cvFields !== null, 404);
+                $cv = (clone $cv)->merge($cvFields);
+            }
+        }
+
         $sections = [];
         foreach (self::SECTIONS as $handle) {
+            if (in_array($handle, $applicationSections, true)) {
+                $sections[$handle] = $this->section(null, $handle);
+
+                continue;
+            }
             $selection = $this->sectionSelection($profile, $sourceMode, $handle);
             $owner = match (true) {
                 $selection === 'hide' => null,
@@ -72,7 +96,24 @@ final class CvProfileContentResolver
             ->values()
             ->all();
 
+        $education = $sourceMode !== 'custom' && $template?->value('selected_education')
+            ? $this->publicEntries($template->value('selected_education'), 'education')
+            : null;
+        if ($language !== Languages::SOURCE) {
+            $experience = $this->localizedReferences($experience, $language);
+            $additionalExperience = $this->localizedReferences($additionalExperience, $language);
+            $education = $this->localizedReferences($education ?? Entries::query()
+                ->where('collection', 'education')->whereStatus('published')->get()
+                ->sortByDesc(fn (Entry $entry) => (string) $entry->value('started_at'))->values()->all(), $language);
+            foreach (['projects', 'publications', 'milestones'] as $handle) {
+                $entries = $this->localizedReferences($sections[$handle]['value'], $language);
+                $sections[$handle]['value'] = $entries;
+                $sections[$handle]['display'] = $entries ?: null;
+            }
+        }
+
         return [
+            'language' => $language,
             'source_mode' => $sourceMode,
             'profile' => $profile ? [
                 'slug' => $profile->slug(),
@@ -95,9 +136,7 @@ final class CvProfileContentResolver
                 'profile_image' => $this->augmentedValue($site, 'profile_image'),
                 'profile_image_path' => $site->value('profile_image'),
             ],
-            'selected_education' => $sourceMode !== 'custom' && $template?->value('selected_education')
-                ? $this->publicEntries($template->value('selected_education'), 'education')
-                : null,
+            'selected_education' => $education,
             'experience' => $experience,
             'additional_experience' => $additionalExperience,
             'internship_mode' => $internshipMode,
@@ -117,7 +156,11 @@ final class CvProfileContentResolver
         $settings = ApplicationData::group($application, 'cv');
         $reference = $this->referencedEntry($settings['profile'] ?? null);
         abort_if(! empty($settings['profile']) && (! $reference || $reference->collectionHandle() !== 'cv_profiles'), 422);
-        $resolved = $this->resolve($reference?->slug(), allowUnpublishedProfile: true);
+        $applicationSections = array_filter(self::SECTIONS, fn (string $handle) =>
+            in_array($settings[$handle.'_source'] ?? 'inherit', ['hide', 'override'], true)
+            || ($handle === 'about' && ! empty($settings['introduction']))
+        );
+        $resolved = $this->resolve($reference?->slug(), allowUnpublishedProfile: true, applicationSections: $applicationSections);
         if ($resolved['profile']) {
             $resolved['profile']['title'] = '';
             // Application rendering uses its own authorized return route rather
@@ -138,7 +181,12 @@ final class CvProfileContentResolver
                 $resolved['sections'][$handle] = $this->section(null, $handle);
             }
             if ($mode === 'override') {
-                $resolved['sections'][$handle] = $this->section($overlay, $handle);
+                $section = $this->section($overlay, $handle);
+                if ($resolved['language'] !== Languages::SOURCE && in_array($handle, ['projects', 'publications', 'milestones'], true)) {
+                    $section['value'] = $this->localizedReferences($section['value'], $resolved['language']);
+                    $section['display'] = $section['value'] ?: null;
+                }
+                $resolved['sections'][$handle] = $section;
             }
         }
         if (($settings['about_source'] ?? 'inherit') !== 'hide' && ! empty($settings['introduction'])) {
@@ -149,6 +197,16 @@ final class CvProfileContentResolver
         }
 
         return $resolved;
+    }
+
+    private function localizedReferences(array $entries, string $locale): array
+    {
+        return array_map(function (Entry $entry) use ($locale) {
+            $localized = $this->translations->entry($entry, $locale);
+            abort_unless($localized !== null, 404);
+
+            return $localized;
+        }, $entries);
     }
 
     private function sectionSelection(?Entry $profile, string $sourceMode, string $handle): string

@@ -47,6 +47,12 @@ tabs:
               instructions: 'Wird für „Vorlage + Anpassungen“ und „Nur Vorlage“ benötigt.'
               if:
                 source_mode: 'contains_any template_override,template_only'
+          - handle: output_language
+            field:
+              type: cv_output_language
+              display: Ausgabesprache
+              placeholder: Vorlagensprache bei Erstellung, sonst Deutsch
+              clearable: true
           - handle: interactive_timeline
             field:
               type: select
@@ -108,9 +114,7 @@ tabs:
                     width: 67
                     fields:
                       - handle: label
-                        field: { type: text, display: Bezeichnung, validate: [required], width: 50 }
-                      - handle: context
-                        field: { type: text, display: 'Niveau oder Kontext (optional)', width: 50 }
+                        field: { type: text, display: Bezeichnung, validate: [required], width: 100 }
           - handle: soft_skills
             field:
               type: grid

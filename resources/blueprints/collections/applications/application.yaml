@@ -528,12 +528,7 @@ tabs:
                       display: Bezeichnung
                       validate:
                       - required
-                      width: 50
-                  - handle: context
-                    field:
-                      type: text
-                      display: Niveau oder Kontext (optional)
-                      width: 50
+                      width: 100
               if:
                 knowledge_source: equals override
           - handle: soft_skills

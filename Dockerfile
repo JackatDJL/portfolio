@@ -36,6 +36,7 @@ RUN apt-get update \
         texlive-fonts-recommended \
         texlive-latex-extra \
         texlive-lang-german \
+        texlive-lang-japanese \
         texlive-latex-recommended \
         texlive-luatex \
         texlive-pictures \

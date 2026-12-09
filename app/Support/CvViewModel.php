@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Support\I18n\CvLocale;
 use Illuminate\Support\Carbon;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as Entries;
@@ -11,22 +12,24 @@ final class CvViewModel
 {
     public function __construct(private readonly CvProfileContentResolver $resolver) {}
 
-    public function make(?string $profileSlug = null, bool $authorized = false, ?string $capabilityToken = null, ?array $resolved = null): array
+    public function make(?string $profileSlug = null, bool $authorized = false, ?string $capabilityToken = null, ?array $resolved = null, ?string $locale = null): array
     {
-        $resolved ??= $this->resolver->resolve($profileSlug);
+        $resolved ??= $this->resolver->resolve($profileSlug, locale: $locale);
         $identity = $resolved['public_identity'];
         $profile = $resolved['profile'];
+        $language = $resolved['language'] ?? 'de';
         $canonicalUrl = rtrim((string) config('cv.canonical_base_url'), '/')
-            .'/cv'.($profile && ! empty($profile['slug']) ? '/'.$profile['slug'] : '');
+            .(! $profile && $language !== 'de' ? '/'.$language : '').'/cv'.($profile && ! empty($profile['slug']) ? '/'.$profile['slug'] : '');
         $interactiveUrl = $canonicalUrl.($authorized && $capabilityToken ? '#cv='.$capabilityToken : '');
         $private = $authorized ? CvPrivateData::reveal(GlobalSet::find('cv')->inDefaultSite()) : [];
 
         $model = [
+            'language' => $language,
             'name' => $identity['name'],
             'location' => $identity['location'],
             'profile' => $profile,
             'template' => $resolved['template'],
-            'accent' => '#'.Latex::normalizeHexColor((string) ($resolved['application_accent'] ?? $profile['accent'] ?? '#5adbbd')),
+            'accent' => '#'.strtolower(Latex::normalizeHexColor((string) ($resolved['application_accent'] ?? $profile['accent'] ?? '#5adbbd'))),
             'canonical_url' => $canonicalUrl,
             'interactive_url' => $interactiveUrl,
             'photo' => $this->assetPath($identity['profile_image_path']),
@@ -43,14 +46,14 @@ final class CvViewModel
             'about' => $this->plainText($resolved['sections']['about']['value']),
             'knowledge' => (array) $resolved['sections']['knowledge']['value'],
             'soft_skills' => (array) $resolved['sections']['soft_skills']['value'],
-            'additional_experience' => $this->entryReferences($resolved['additional_experience'] ?? []),
-            'experience' => $this->entryReferences($resolved['experience'] ?? $this->collection('experience')),
+            'additional_experience' => $this->entryReferences($resolved['additional_experience'] ?? [], locale: $language),
+            'experience' => $this->entryReferences($resolved['experience'] ?? [], locale: $language),
             'internship_mode' => (bool) ($resolved['internship_mode'] ?? false),
             'education' => isset($resolved['selected_education'])
-                ? $this->entryReferences($resolved['selected_education'])
-                : $this->collection('education'),
-            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], (bool) ($resolved['internship_mode'] ?? false)),
-            'publications' => $this->entryReferences($resolved['sections']['publications']['value']),
+                ? $this->entryReferences($resolved['selected_education'], locale: $language)
+                : $this->collection('education', $language),
+            'projects' => $this->entryReferences($resolved['sections']['projects']['value'], (bool) ($resolved['internship_mode'] ?? false), $language),
+            'publications' => $this->entryReferences($resolved['sections']['publications']['value'], locale: $language),
             'milestones' => $this->milestones($resolved['sections']['milestones']['value']),
             'print' => $resolved['print'],
         ];
@@ -120,7 +123,7 @@ final class CvViewModel
             ? ($signature['alignment'] ?? 'left')
             : 'left';
         $cv['signed_by'] = $signed ? $cv['name'] : null;
-        $cv['signed_date'] = $signed ? Carbon::parse(ApplicationData::date($application))->locale('de')->translatedFormat('j. F Y') : null;
+        $cv['signed_date'] = $signed ? CvLocale::date(ApplicationData::date($application), $cv['language']) : null;
         $cv['signed_place'] = $signed ? trim((string) ($private['city'] ?? '')) : null;
 
         return [...$cv, 'private_export' => true,
@@ -128,22 +131,22 @@ final class CvViewModel
         ];
     }
 
-    private function collection(string $handle): array
+    private function collection(string $handle, string $locale): array
     {
         return Entries::query()->where('collection', $handle)->where('published', true)->get()
             ->filter(fn (Entry $entry) => $handle !== 'experience' || ! (bool) $entry->value('profile_only', false))
             ->sortByDesc(fn (Entry $entry) => (string) $entry->value('started_at'))
-            ->map(fn (Entry $entry) => $this->entry($entry))->values()->all();
+            ->map(fn (Entry $entry) => $this->entry($entry, locale: $locale))->values()->all();
     }
 
-    private function entryReferences(mixed $references, bool $internshipSummary = false): array
+    private function entryReferences(mixed $references, bool $internshipSummary = false, string $locale = 'de'): array
     {
         $references = is_array($references) ? $references : ($references ? [$references] : []);
 
         return collect($references)
             ->map(fn ($reference) => $reference instanceof Entry ? $reference : Entries::find((string) $reference))
             ->filter(fn ($entry) => $entry instanceof Entry && $entry->published())
-            ->map(fn (Entry $entry) => $this->entry($entry, $internshipSummary))
+            ->map(fn (Entry $entry) => $this->entry($entry, $internshipSummary, $locale))
             ->values()->all();
     }
 
@@ -183,33 +186,34 @@ final class CvViewModel
         return $relations;
     }
 
-    private function entry(Entry $entry, bool $internshipSummary = false): array
+    private function entry(Entry $entry, bool $internshipSummary = false, string $locale = 'de'): array
     {
         return [
             'title' => (string) $entry->value('title', ''),
             'programme' => (string) $entry->value('programme', ''),
             'organisation' => (string) $entry->value('organisation', ''),
-            'period' => $this->period($entry),
+            'period' => $this->period($entry, $locale),
             'summary' => (string) (($internshipSummary ? $entry->value('internship_summary') : null) ?: $entry->value('summary', '')),
             'url' => rtrim((string) config('cv.canonical_base_url'), '/').$entry->url(),
             'type' => ucfirst((string) ($entry->value('publication_type') ?? '')),
         ];
     }
 
-    private function period(Entry $entry): string
+    private function period(Entry $entry, string $locale): string
     {
         if ($entry->value('period_label')) {
             return (string) $entry->value('period_label');
         }
+        $format = CvLocale::monthFormat($locale);
         $start = $entry->value('started_at');
         $end = $entry->value('ended_at');
         if (! $start) {
             return $end
-                ? Carbon::parse($end)->format('m/Y')
-                : ($entry->date()?->format('m/Y') ?? '');
+                ? Carbon::parse($end)->format($format)
+                : ($entry->date()?->format($format) ?? '');
         }
 
-        return Carbon::parse($start)->format('m/Y').' – '.($end ? Carbon::parse($end)->format('m/Y') : 'heute');
+        return Carbon::parse($start)->format($format).' – '.($end ? Carbon::parse($end)->format($format) : __('cv.present', [], $locale));
     }
 
     private function plainText(mixed $bard): string

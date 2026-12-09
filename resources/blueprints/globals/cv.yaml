@@ -54,6 +54,7 @@ tabs:
           - handle: about
             field:
               type: bard
+              portfolio_i18n: true
               display: Über mich
               buttons: [bold, italic, removeformat, anchor]
               smart_typography: true
@@ -67,7 +68,7 @@ tabs:
         fields:
           - handle: knowledge
             field:
-              type: grid
+              type: translated_grid
               display: Kenntnisse
               add_row: Bereich hinzufügen
               fields:
@@ -81,16 +82,14 @@ tabs:
                     width: 67
                     fields:
                       - handle: label
-                        field: { type: text, display: Bezeichnung, validate: [required], width: 50 }
-                      - handle: context
-                        field: { type: text, display: 'Niveau oder Kontext (optional)', width: 50 }
+                        field: { type: text, display: Bezeichnung, validate: [required], width: 100 }
       -
         display: Soft Skills
         instructions: 'Selbst formulierte Eigenschaften mit optionalem kurzem Kontext. Keine Bewertungen oder Prozentwerte.'
         fields:
           - handle: soft_skills
             field:
-              type: grid
+              type: translated_grid
               display: Soft Skills
               add_row: Soft Skill hinzufügen
               fields:

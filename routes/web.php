@@ -8,6 +8,8 @@ use App\Http\Controllers\CvPrivateDataController;
 use App\Http\Controllers\CvPrivateLinkController;
 use App\Http\Controllers\CvPrivateSignatureController;
 use App\Http\Controllers\CvTokenExchangeController;
+use App\Http\Controllers\LocalizedEntryController;
+use App\Http\Controllers\LocalizedIndexController;
 use App\Http\Controllers\SearchDocumentsController;
 use App\Http\Middleware\ApplicationAccess;
 use Illuminate\Support\Facades\Route;
@@ -168,3 +170,17 @@ Route::prefix('applications')->middleware(ApplicationAccess::class)->group(funct
     Route::get('{id}/pdf', [ApplicationPdfController::class, 'recipient'])->whereUuid('id')->middleware('throttle:application-pdf')->name('applications.pdf');
     Route::get('{id}', [ApplicationPdfController::class, 'landing'])->whereUuid('id')->name('applications.access');
 });
+
+Route::get('/{locale}/cv', [CvPageController::class, 'translated'])
+    ->where('locale', 'en|ja')->name('portfolio.localized-cv');
+Route::get('/{locale}/cv/pdf', [CvPdfController::class, 'translated'])
+    ->where('locale', 'en|ja')->middleware('throttle:6,1')->name('portfolio.localized-cv.pdf');
+
+Route::get('/{locale}/{index?}', LocalizedIndexController::class)
+    ->where('locale', '(?!(?:de|cp|cv)(?:/|$))[a-z]{2,3}')
+    ->whereIn('index', [...array_keys(LocalizedIndexController::INDEXES), 'aktuell'])
+    ->name('portfolio.localized-index');
+
+Route::get('/{locale}/{path?}', LocalizedEntryController::class)
+    ->where('locale', '(?!(?:cp|cv|de)(?:/|$))[a-z]{2,3}')->where('path', '.*')
+    ->name('portfolio.localized-entry');

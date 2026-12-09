@@ -169,6 +169,15 @@ class CvSessionAccessTest extends TestCase
         $this->get('/cv/04d5407d-e18b-49e6-8ac5-9f54146b88cc')->assertNotFound();
     }
 
+    public function test_rejected_tokenized_cv_routes_are_not_stored(): void
+    {
+        foreach (['/cv', '/cv/pdf', '/en/cv/pdf', '/ja/cv'] as $path) {
+            $this->get($path.'?token=invalid')->assertNotFound()
+                ->assertHeader('Cache-Control', 'no-store, private')
+                ->assertHeader('Referrer-Policy', 'no-referrer');
+        }
+    }
+
     public function test_profile_timeline_inherit_show_and_hide_follow_base_setting(): void
     {
         $global = \Statamic\Facades\GlobalSet::find('cv')->inDefaultSite();

@@ -1,8 +1,8 @@
 <div class="site-container now-page">
     <header class="now-page__header" aria-labelledby="now-title">
         <div class="now-page__heading">
-            <h1 id="now-title">Aktuell</h1>
-            <p><time datetime="{{ now:updated_at format="Y-m-d" }}">Stand: {{ now:updated_at format="d.m.Y" }}</time></p>
+            <h1 id="now-title">{{ trans:portfolio.now }}</h1>
+            <p><time datetime="{{ now:updated_at format="Y-m-d" }}">{{ trans:portfolio.updated }}: {{ now:updated_at format="d.m.Y" }}</time></p>
         </div>
         <div class="now-page__intro prose">{{ now:intro | bard_html }}</div>
     </header>
@@ -10,7 +10,7 @@
     <div class="now-page__layout">
         {{ if now:items }}
             <section class="now-page__work" aria-labelledby="now-work-title">
-                <h2 id="now-work-title">Aktuelle Arbeit</h2>
+                <h2 id="now-work-title">{{ trans:portfolio.current_work }}</h2>
                 <ul class="now-page__items">
                     {{ now:items }}
                         {{ if published }}
@@ -25,7 +25,7 @@
         {{ /if }}
 
         {{ if now:homepage_links || now:homepage_button_label && now:homepage_button_link }}
-            <nav class="now-page__links" aria-label="Weitere aktuelle Links">
+            <nav class="now-page__links" aria-label="{{ trans:portfolio.current_links }}">
                 {{ if now:homepage_links }}
                     <ul class="now-page__link-list">
                         {{ now:homepage_links }}
