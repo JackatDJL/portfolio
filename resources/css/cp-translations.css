@@ -56,6 +56,14 @@
     overflow: auto;
 }
 
+.portfolio-translation-split [data-portfolio-translation-id] {
+    min-block-size: var(--portfolio-translation-height, auto);
+}
+
+.portfolio-translation-row {
+    display: flow-root;
+}
+
 .portfolio-translation-panel label {
     display: block;
     margin-block: .5rem;

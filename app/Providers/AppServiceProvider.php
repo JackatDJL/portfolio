@@ -125,10 +125,7 @@ class AppServiceProvider extends ServiceProvider
             return true;
         }, ':attribute darf nur gültige öffentliche HTTPS-URLs enthalten.');
         if (is_file(public_path('build/manifest.json')) || Vite::isRunningHot()) {
-            Statamic::vite('portfolio-translations', [
-                'input' => ['resources/css/cp-translations.css'],
-                'hotFile' => Vite::hotFile(),
-            ]);
+            Statamic::externalStyle(Vite::asset('resources/css/cp-translations.css'));
         }
         Statamic::externalScript(asset('/cp-bard-translations.js').'?v='.hash_file('sha256', public_path('cp-bard-translations.js')));
         Statamic::externalScript(asset('/cp-cv-profile-access.js').'?v='.hash_file('sha256', public_path('cp-cv-profile-access.js')));
