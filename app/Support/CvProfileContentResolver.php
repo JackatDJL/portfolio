@@ -43,9 +43,15 @@ final class CvProfileContentResolver
         }
 
         if ($language !== Languages::SOURCE && $sourceMode === 'custom') {
-            $cvFields = $this->translations->fields('global--cv', $language);
-            abort_unless($cvFields !== null, 404);
-            $cv = (clone $cv)->merge($cvFields);
+            $inherited = array_filter(['about', 'knowledge', 'soft_skills'], fn (string $handle) =>
+                $this->sectionSelection($profile, $sourceMode, $handle) === 'inherit'
+                && ! empty($cv->value($handle))
+            );
+            if ($inherited !== []) {
+                $cvFields = $this->translations->fields('global--cv', $language, $inherited);
+                abort_unless($cvFields !== null, 404);
+                $cv = (clone $cv)->merge($cvFields);
+            }
         }
 
         $sections = [];

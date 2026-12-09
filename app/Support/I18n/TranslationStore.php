@@ -23,7 +23,12 @@ final class TranslationStore
     {
         return $this->locked(function () use ($reference, $locale, $expectedRevision, $fields) {
             $this->requireRevision($reference, $locale, $expectedRevision);
-            $draft = ['revision' => (string) Str::uuid(), 'fields' => $fields];
+            $previous = $this->draft($reference, $locale);
+            $draft = [
+                'revision' => (string) Str::uuid(),
+                'published_base' => $previous['published_base'] ?? $this->publishedFingerprint($reference, $locale),
+                'fields' => $fields,
+            ];
             $this->write($this->draftPath($reference, $locale), $draft, private: true);
 
             return $draft;
@@ -38,7 +43,17 @@ final class TranslationStore
     {
         $this->locked(function () use ($reference, $locale, $expectedRevision, $approvedFields) {
             $this->requireRevision($reference, $locale, $expectedRevision);
+            $draft = $this->draft($reference, $locale);
+            if ($draft['revision'] !== '') {
+                $base = $draft['published_base'] ?? $this->fingerprint(null);
+                abort_unless(hash_equals($base, $this->publishedFingerprint($reference, $locale)), 409,
+                    'Die veröffentlichte Übersetzung wurde zwischenzeitlich geändert.');
+            }
             $this->write($this->publishedPath($reference, $locale), ['fields' => $approvedFields]);
+            if ($draft['revision'] !== '') {
+                $draft['published_base'] = $this->fingerprint($approvedFields);
+                $this->write($this->draftPath($reference, $locale), $draft, private: true);
+            }
             StaticCache::flush();
         });
     }
@@ -49,6 +64,7 @@ final class TranslationStore
             $draft = $this->draft($reference, $locale);
             if ($draft['revision'] !== '') {
                 $draft['revision'] = (string) Str::uuid();
+                $draft['published_base'] = $this->fingerprint(null);
                 $this->write($this->draftPath($reference, $locale), $draft, private: true);
             }
             $path = $this->publishedPath($reference, $locale);
@@ -65,6 +81,16 @@ final class TranslationStore
         clearstatcache(true, $path);
 
         return is_file($path) && ! is_link($path) ? TranslationSnapshot::decode(File::get($path)) : null;
+    }
+
+    private function publishedFingerprint(string $reference, string $locale): string
+    {
+        return $this->fingerprint($this->published($reference, $locale));
+    }
+
+    private function fingerprint(?array $fields): string
+    {
+        return hash('sha256', json_encode($fields, JSON_THROW_ON_ERROR));
     }
 
     private function requireRevision(string $reference, string $locale, string $expected): void

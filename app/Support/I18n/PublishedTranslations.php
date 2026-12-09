@@ -25,7 +25,7 @@ final class PublishedTranslations
     }
 
     /** @return array<string, string>|null Published fields, reconstructed against their exact source. */
-    public function fields(string $reference, string $locale): ?array
+    public function fields(string $reference, string $locale, ?array $only = null): ?array
     {
         if (! in_array($locale, $this->languages->targets(), true)) {
             return null;
@@ -40,6 +40,9 @@ final class PublishedTranslations
             $source = $this->editorial->fields($reference);
         } catch (NotFoundHttpException) {
             return null;
+        }
+        if ($only !== null) {
+            $source = array_intersect_key($source, array_flip($only));
         }
         if ($source === []) {
             return null;

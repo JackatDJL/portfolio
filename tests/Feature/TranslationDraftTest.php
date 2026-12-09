@@ -84,6 +84,15 @@ final class TranslationDraftTest extends TestCase
             $this->assertFileDoesNotExist($publishedPath);
             $this->postJson($publicationUrl, ['revision' => $created->json('revision')])->assertConflict();
             $this->assertFileDoesNotExist($publishedPath);
+            $store = app(TranslationStore::class);
+            $freshDraft = $store->draft($reference, 'en');
+            $imported = ['fields' => ['title' => [
+                'source' => $freshDraft['fields']['title']['source'],
+                'translations' => ['text' => 'New Git translation'],
+            ]]];
+            File::replace($publishedPath, json_encode($imported, JSON_THROW_ON_ERROR), 0644);
+            $this->postJson($publicationUrl, ['revision' => $freshDraft['revision']])->assertConflict();
+            $this->assertSame('New Git translation', $store->published($reference, 'en')['title']['translations']['text']);
             $this->assertSame('Ein Titel', Entry::find($entry->id())->value('title'));
         } finally {
             $entry->delete();
