@@ -56,6 +56,7 @@ Statamic.booting(() => {
             texts: {},
             confirmed: {},
             fingerprints: {},
+            sourceOrder: {},
             split: null,
             splitId: crypto.randomUUID(),
             busy: false,
@@ -66,8 +67,18 @@ Statamic.booting(() => {
             field() { return this.bard?.handle; },
             fieldUrl() { return endpoint() + '/' + [this.reference, this.language?.code, this.field].map(encodeURIComponent).join('/'); },
         },
-        beforeUnmount() { this.close(); },
+        mounted() { this.editor?.on('update', this.updateSourceOrder); },
+        beforeUnmount() {
+            this.editor?.off('update', this.updateSourceOrder);
+            this.close();
+        },
         methods: {
+            updateSourceOrder() {
+                this.sourceOrder = Object.fromEntries(
+                    Array.from(this.editor.view.dom.querySelectorAll('[data-portfolio-translation-id]'),
+                        (node, index) => [node.dataset.portfolioTranslationId, index]),
+                );
+            },
             close() {
                 this.split?.classList.remove('portfolio-translation-split');
                 this.split?.removeAttribute('data-portfolio-translation-split');
@@ -110,6 +121,7 @@ Statamic.booting(() => {
                     this.split = this.editor.view.dom.parentElement.parentElement;
                     this.split.classList.add('portfolio-translation-split');
                     this.split.setAttribute('data-portfolio-translation-split', this.splitId);
+                    this.updateSourceOrder();
                 }
             },
             async reload() {
@@ -203,7 +215,10 @@ Statamic.booting(() => {
             if (!this.model || !this.split) return toolbar;
 
             const descriptions = { missing: 'Fehlt', current: 'Aktuell', stale: 'Veraltet' };
-            const rows = Object.entries(this.model.text).map(([key, source], index) => {
+            const sourceOrder = key => this.sourceOrder[sourceBlockId(key)] ?? Infinity;
+            const rows = Object.entries(this.model.text)
+                .sort(([left], [right]) => sourceOrder(left) - sourceOrder(right))
+                .map(([key, source], index) => {
                 const status = this.status(key);
                 const id = 'translation-' + this.editor.instanceId + '-' + index;
                 const block = sourceBlockId(key);
