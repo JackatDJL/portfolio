@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -30,6 +31,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->respond(function (Response $response, \Throwable $exception, Request $request): Response {
+            if (CvAccess::applies($request)) {
+                $response->headers->set('Cache-Control', 'private, no-store');
+                $response->headers->set('Referrer-Policy', 'no-referrer');
+            }
+
+            return $response;
+        });
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
             return AgentMarkdown::shouldRenderMarkdown($request)
                 ? AgentMarkdown::notFoundResponse()
