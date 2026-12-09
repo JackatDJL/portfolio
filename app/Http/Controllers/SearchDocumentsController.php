@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Support\I18n\CvLocale;
+use App\Support\I18n\Languages;
+use App\Support\I18n\LocalizedLanding;
 use App\Support\I18n\PublishedTranslations;
 use App\Support\SearchPath;
 use Illuminate\Http\Response;
@@ -23,6 +25,32 @@ class SearchDocumentsController extends Controller
             ->reject(fn ($path) => in_array($path, $noindexRoutes, true))
             ->values()
             ->all();
+
+        foreach (array_keys(LocalizedIndexController::INDEXES) as $index) {
+            if (in_array('/'.$index, $noindexRoutes, true)) {
+                continue;
+            }
+
+            foreach (app(Languages::class)->targets() as $locale) {
+                $path = '/'.$locale.'/'.$index;
+                if (! in_array($path, $noindexRoutes, true)) {
+                    $paths[] = $path;
+                }
+            }
+        }
+
+        foreach (array_keys(LocalizedLanding::ROUTES) as $index) {
+            if (in_array('/'.$index, $noindexRoutes, true)) {
+                continue;
+            }
+
+            foreach (app(Languages::class)->targets() as $locale) {
+                $path = '/'.$locale.($index === '' ? '' : '/'.$index);
+                if (! in_array($path, $noindexRoutes, true) && app(LocalizedLanding::class)->available($index, $locale)) {
+                    $paths[] = $path;
+                }
+            }
+        }
 
         foreach (self::PUBLIC_COLLECTIONS as $collection) {
             foreach (Entry::query()->where('collection', $collection)->get() as $entry) {

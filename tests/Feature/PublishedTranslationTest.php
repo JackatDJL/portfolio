@@ -44,6 +44,13 @@ final class PublishedTranslationTest extends TestCase
                 ->assertSee('English project title')->assertDontSee('Deutscher Projekttitel')->assertSee('lang="en"', false);
             $jaResponse = $this->get($japanese)->assertOk()->assertHeader('Content-Language', 'ja')
                 ->assertSee('日本語のプロジェクト名')->assertDontSee('English project title')->assertSee('lang="ja"', false);
+            $this->get('/en/projekte')->assertOk()->assertHeader('Content-Language', 'en')
+                ->assertSee('English project title')->assertDontSee('Deutscher Projekttitel')
+                ->assertSee('href="'.$english.'"', false);
+            $this->get('/en/blog')->assertOk()->assertHeader('Content-Language', 'en');
+            $this->get('/ja/publikationen')->assertOk()->assertHeader('Content-Language', 'ja');
+            $this->get('/ja/projekte')->assertOk()->assertSee('日本語のプロジェクト名')
+                ->assertDontSee('English project title');
             $this->assertStringContainsString('must-revalidate', $enResponse->headers->get('Cache-Control'));
             $this->assertNotSame($enResponse->headers->get('ETag'), $jaResponse->headers->get('ETag'));
             $this->get($english, ['If-None-Match' => $enResponse->headers->get('ETag')])->assertStatus(304);
@@ -59,6 +66,36 @@ final class PublishedTranslationTest extends TestCase
             File::replace($settings->path(), $original, 0644);
             File::delete(config('content-sync.lock_path'));
             $entry->delete();
+        }
+    }
+    public function test_landing_pages_require_approved_globals(): void
+    {
+        $path = storage_path('app/private/translations/test-'.Str::uuid());
+        config(['portfolio-i18n.published_path' => $path, 'content-sync.lock_path' => $path.'/sync.lock']);
+        $store = app(TranslationStore::class);
+        $editorial = app(\App\Support\I18n\EditorialFields::class);
+        $text = app(\App\Support\I18n\FieldText::class);
+
+        try {
+            $this->get('/en')->assertNotFound();
+            $this->get('/en/aktuell')->assertNotFound();
+            foreach (['now', 'home'] as $handle) {
+                $fields = [];
+                foreach ($editorial->fields('global--'.$handle) as $field => $source) {
+                    $fields[$field] = [
+                        'source' => hash('sha256', json_encode($source, JSON_THROW_ON_ERROR)),
+                        'translations' => array_map(fn () => 'English '.$handle.' fixture', $text->leaves($field, $source)),
+                    ];
+                }
+                $store->publish('global--'.$handle, 'en', $store->draft('global--'.$handle, 'en')['revision'], $fields);
+            }
+
+            $this->get('/en')->assertOk()->assertHeader('Content-Language', 'en')
+                ->assertSee('English home fixture')->assertSee('English now fixture');
+            $this->get('/en/aktuell')->assertOk()->assertSee('English now fixture');
+            $this->get('/sitemap.xml')->assertOk()->assertSee('/en/aktuell');
+        } finally {
+            File::deleteDirectory($path);
         }
     }
 }

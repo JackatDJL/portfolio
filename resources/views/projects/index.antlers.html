@@ -1,20 +1,20 @@
 <div class="site-container collection-root projects-index" data-project-stream>
-    {{ partial:collections/intro singular="Projekt" source="projects" noun="Projekte" }}
-    <section aria-label="Projekte" class="project-stream">
-            {{ collection:projects sort="started_at:desc" }}
+    {{ partial:collections/intro singular="{trans:portfolio.project_singular}" source="projects" noun="{trans:portfolio.project_plural}" }}
+    <section aria-label="{{ trans:portfolio.projects }}" class="project-stream">
+            {{ portfolio_collection:projects sort="started_at:desc" }}
                 <article class="project-record" data-project-record>
-                    <div class="project-record__time"><time datetime="{{ started_at format="Y-m-d" }}">{{ started_at format="Y" }}</time>{{ if ended_at }}<span>bis {{ ended_at format="Y" }}</span>{{ /if }}</div>
-                    <a href="{{ url }}" class="project-record__link collection-link" data-project-link data-related-reference>
-                        <div class="collection-meta">{{ if project_status }}<span class="chip">{{ project_status:label }}</span>{{ /if }}{{ if featured }}<span class="eyebrow">Im Fokus</span>{{ /if }}</div>
+                    <div class="project-record__time"><time datetime="{{ started_at format="Y-m-d" }}">{{ started_at format="Y" }}</time>{{ if ended_at }}<span>{{ trans:portfolio.until }} {{ ended_at format="Y" }}</span>{{ /if }}</div>
+                    <a href="{{ portfolio_entry_url ?? url }}" class="project-record__link collection-link" data-project-link data-related-reference>
+                        <div class="collection-meta">{{ if project_status }}<span class="chip">{{ project_status:label }}</span>{{ /if }}{{ if featured }}<span class="eyebrow">{{ trans:portfolio.featured }}</span>{{ /if }}</div>
                         <h2>{{ title }}&nbsp;<span class="related-reference__arrow-mask collection-arrow-mask" aria-hidden="true"><span class="related-reference__arrow">↗</span></span></h2>
                         {{ if summary }}<p>{{ summary }}</p>{{ /if }}
-                        {{ if featured_technology }}<ul class="project-technologies" aria-label="Technologien">{{ featured_technology }}<li><span class="chip chip-topic">{{ label ?? value }}</span></li>{{ /featured_technology }}</ul>{{ /if }}
+                        {{ if featured_technology }}<ul class="project-technologies" aria-label="{{ trans:portfolio.technologies }}">{{ featured_technology }}<li><span class="chip chip-topic">{{ label ?? value }}</span></li>{{ /featured_technology }}</ul>{{ /if }}
                     </a>
                     <figure class="project-artifact" data-project-artifact>
                         {{ if cover }}<div class="media-frame"><img src="{{ glide:cover width="960" }}" srcset="{{ glide:cover width="480" }} 480w, {{ glide:cover width="960" }} 960w" sizes="(min-width: 1024px) 42vw, 90vw" alt="{{ cover:alt }}" width="{{ cover:width }}" height="{{ cover:height }}" loading="lazy" decoding="async"><div class="media-overlays">{{ partial:media/overlays :asset="cover" }}</div></div>{{ else }}<div class="project-artifact__type"><span class="eyebrow">{{ project_status:label }}</span><p>{{ title }}</p>{{ if featured_technology }}<span>{{ featured_technology }}{{ label ?? value }}{{ unless last }} / {{ /unless }}{{ /featured_technology }}</span>{{ /if }}</div>{{ /if }}
                     </figure>
                 </article>
-            {{ /collection:projects }}
+            {{ /portfolio_collection:projects }}
     </section>
     <div class="project-float" data-project-preview aria-hidden="true"></div>
 </div>

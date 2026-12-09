@@ -10,7 +10,7 @@
             {{ nav:footer max_depth="1" include_home="false" }}
                 {{ unless no_results }}
                     {{ unless url == '/' }}
-                        <a href="{{ url }}"{{ if external_url }} target="_blank" rel="noreferrer"{{ /if }}>{{ title }}</a>
+                        <a href="{{ portfolio_locale:navigation_url :path="url" }}"{{ if external_url }} target="_blank" rel="noreferrer"{{ /if }}>{{ portfolio_locale:navigation_label :path="url" :label="title" }}</a>
                     {{ /unless }}
                 {{ /unless }}
             {{ /nav:footer }}

@@ -30,6 +30,7 @@ use App\Tags\CvTitle;
 use App\Tags\HomepageProjects;
 use App\Tags\SearchMetadata;
 use App\Tags\PortfolioLocale;
+use App\Tags\PortfolioCollection;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -97,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         HomepageProjects::register();
         SearchMetadata::register();
         PortfolioLocale::register();
+        PortfolioCollection::register();
         Validator::extend(
             'noindex_path_list',
             fn ($attribute, $value) => SearchPath::isValidList($value),
