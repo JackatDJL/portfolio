@@ -57,6 +57,18 @@ final class PublishedTranslationTest extends TestCase
             $this->get($english, ['Authorization' => 'Bearer fixture'])->assertHeader('Cache-Control', 'no-store, private');
             $this->get('/sitemap.xml')->assertOk()->assertSee($english)->assertSee($japanese);
 
+            $store->publish($reference, 'en', $store->draft($reference, 'en')['revision'], ['title' => [
+                'source' => $fingerprint,
+                'translations' => ['text' => 'Updated English title'],
+            ]]);
+            $updated = $this->get($english, ['If-None-Match' => $enResponse->headers->get('ETag')])
+                ->assertOk()->assertSee('Updated English title')->assertDontSee('English project title');
+            $this->assertNotSame($enResponse->headers->get('ETag'), $updated->headers->get('ETag'));
+            $this->get($japanese, ['If-None-Match' => $jaResponse->headers->get('ETag')])->assertStatus(304);
+
+            $store->unpublish($reference, 'ja');
+            $this->get($japanese, ['If-None-Match' => $jaResponse->headers->get('ETag')])->assertNotFound();
+
             $entry->set('title', 'Geänderter Projekttitel')->save();
             $this->get($english)->assertNotFound();
             $this->get('/sitemap.xml')->assertOk()->assertDontSee($english);
