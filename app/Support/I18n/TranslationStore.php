@@ -19,14 +19,17 @@ final class TranslationStore
     }
 
     /** Compare against the revision seen by the editor before replacing a draft. */
-    public function saveDraft(string $reference, string $locale, string $expectedRevision, array $fields): array
+    public function saveDraft(string $reference, string $locale, string $expectedRevision, array $fields, ?string $observedPublication = null, bool $adoptPublication = false): array
     {
-        return $this->locked(function () use ($reference, $locale, $expectedRevision, $fields) {
+        return $this->locked(function () use ($reference, $locale, $expectedRevision, $fields, $observedPublication, $adoptPublication) {
             $this->requireRevision($reference, $locale, $expectedRevision);
             $previous = $this->draft($reference, $locale);
+            $currentPublication = $this->publishedFingerprint($reference, $locale);
+            abort_if($observedPublication !== null && ! hash_equals($currentPublication, $observedPublication), 409,
+                'Die veröffentlichte Übersetzung wurde zwischenzeitlich geändert.');
             $draft = [
                 'revision' => (string) Str::uuid(),
-                'published_base' => $previous['published_base'] ?? $this->publishedFingerprint($reference, $locale),
+                'published_base' => $adoptPublication ? $currentPublication : ($previous['published_base'] ?? $currentPublication),
                 'fields' => $fields,
             ];
             $this->write($this->draftPath($reference, $locale), $draft, private: true);
@@ -83,7 +86,7 @@ final class TranslationStore
         return is_file($path) && ! is_link($path) ? TranslationSnapshot::decode(File::get($path)) : null;
     }
 
-    private function publishedFingerprint(string $reference, string $locale): string
+    public function publishedFingerprint(string $reference, string $locale): string
     {
         return $this->fingerprint($this->published($reference, $locale));
     }

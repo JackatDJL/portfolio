@@ -17,7 +17,7 @@ final class CvProfileContentResolver
 
     public function __construct(private readonly PublishedTranslations $translations) {}
 
-    public function resolve(?string $profileSlug = null, bool $allowUnpublishedProfile = false, ?string $locale = null): array
+    public function resolve(?string $profileSlug = null, bool $allowUnpublishedProfile = false, ?string $locale = null, array $applicationSections = []): array
     {
         $cv = GlobalSet::find('cv')?->inDefaultSite();
         $site = GlobalSet::find('site')?->inDefaultSite();
@@ -44,7 +44,8 @@ final class CvProfileContentResolver
 
         if ($language !== Languages::SOURCE && $sourceMode === 'custom') {
             $inherited = array_filter(['about', 'knowledge', 'soft_skills'], fn (string $handle) =>
-                $this->sectionSelection($profile, $sourceMode, $handle) === 'inherit'
+                ! in_array($handle, $applicationSections, true)
+                && $this->sectionSelection($profile, $sourceMode, $handle) === 'inherit'
                 && ! empty($cv->value($handle))
             );
             if ($inherited !== []) {
@@ -56,6 +57,11 @@ final class CvProfileContentResolver
 
         $sections = [];
         foreach (self::SECTIONS as $handle) {
+            if (in_array($handle, $applicationSections, true)) {
+                $sections[$handle] = $this->section(null, $handle);
+
+                continue;
+            }
             $selection = $this->sectionSelection($profile, $sourceMode, $handle);
             $owner = match (true) {
                 $selection === 'hide' => null,
@@ -157,7 +163,11 @@ final class CvProfileContentResolver
         $settings = ApplicationData::group($application, 'cv');
         $reference = $this->referencedEntry($settings['profile'] ?? null);
         abort_if(! empty($settings['profile']) && (! $reference || $reference->collectionHandle() !== 'cv_profiles'), 422);
-        $resolved = $this->resolve($reference?->slug(), allowUnpublishedProfile: true);
+        $applicationSections = array_filter(self::SECTIONS, fn (string $handle) =>
+            in_array($settings[$handle.'_source'] ?? 'inherit', ['hide', 'override'], true)
+            || ($handle === 'about' && ! empty($settings['introduction']))
+        );
+        $resolved = $this->resolve($reference?->slug(), allowUnpublishedProfile: true, applicationSections: $applicationSections);
         if ($resolved['profile']) {
             $resolved['profile']['title'] = '';
             // Application rendering uses its own authorized return route rather

@@ -110,12 +110,14 @@ Statamic.booting(() => {
                     this.message = 'Entwurf erstellt.';
                 });
             },
-            async save() {
+            async save(adoptPublication = false) {
                 await this.run(async () => {
                     await request(this.fieldUrl, 'PATCH', {
                         revision: await revisionForSave(this.fieldUrl, this.model),
                         source: this.model.fingerprint,
                         translations: this.texts,
+                        publication: this.model.publication,
+                        adopt_publication: adoptPublication,
                         confirmed: Object.keys(this.confirmed),
                     });
                     await this.reload();
@@ -189,7 +191,10 @@ Statamic.booting(() => {
                 class: 'portfolio-translation-panel', 'aria-label': label,
             }, [
                 ...rows,
-                h('button', { type: 'button', disabled: this.busy, onClick: this.save }, 'Entwurf speichern'),
+                h('button', { type: 'button', disabled: this.busy, onClick: () => this.save() }, 'Entwurf speichern'),
+                this.model.publication_changed && h('button', {
+                    type: 'button', disabled: this.busy, onClick: () => this.save(true),
+                }, 'Entwurf auf neue Veröffentlichung übernehmen'),
                 this.model.revision && h('button', { type: 'button', disabled: this.busy, onClick: () => this.setPublished(true) }, 'Sprachfassung veröffentlichen'),
                 this.model.published && h('button', { type: 'button', disabled: this.busy, onClick: () => this.setPublished(false) }, 'Veröffentlichung zurückziehen'),
                 h('div', { role: 'status' }, this.busy ? 'Wird verarbeitet …' : this.message),
@@ -260,12 +265,14 @@ Statamic.booting(() => {
                         this.message = 'Entwurf erstellt.';
                     });
                 },
-                async save(column) {
+                async save(column, adoptPublication = false) {
                     await this.run(async () => {
                         await request(this.url(column.code), 'PATCH', {
                             revision: await revisionForSave(this.url(column.code), column.state),
                             source: column.state.fingerprint,
                             translations: column.values,
+                            publication: column.state.publication,
+                            adopt_publication: adoptPublication,
                             confirmed: Object.keys(column.confirmed),
                         });
                         await this.refresh(column);
@@ -329,6 +336,9 @@ Statamic.booting(() => {
                                     ]);
                                 }),
                                 h('button', { type: 'button', disabled: this.busy, onClick: () => this.save(option) }, 'Entwurf speichern'),
+                                option.state.publication_changed && h('button', {
+                                    type: 'button', disabled: this.busy, onClick: () => this.save(option, true),
+                                }, 'Entwurf auf neue Veröffentlichung übernehmen'),
                                 option.state.revision && h('button', { type: 'button', disabled: this.busy, onClick: () => this.publish(option, true) }, 'Veröffentlichen'),
                                 option.state.published && h('button', { type: 'button', disabled: this.busy, onClick: () => this.publish(option, false) }, 'Zurückziehen'),
                             ]))),

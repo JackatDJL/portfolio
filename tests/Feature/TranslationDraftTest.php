@@ -93,6 +93,19 @@ final class TranslationDraftTest extends TestCase
             File::replace($publishedPath, json_encode($imported, JSON_THROW_ON_ERROR), 0644);
             $this->postJson($publicationUrl, ['revision' => $freshDraft['revision']])->assertConflict();
             $this->assertSame('New Git translation', $store->published($reference, 'en')['title']['translations']['text']);
+            $fieldUrl = cp_route('translations.show', [$reference, 'en', 'title']);
+            $state = $this->getJson($fieldUrl)->assertOk()->assertJsonPath('publication_changed', true);
+            $rebased = $this->patchJson($fieldUrl, [
+                'revision' => $freshDraft['revision'],
+                'source' => $state->json('fingerprint'),
+                'publication' => $state->json('publication'),
+                'adopt_publication' => true,
+                'translations' => ['text' => 'Reviewed draft'],
+            ])->assertOk();
+            $this->getJson($fieldUrl)->assertJsonPath('publication_changed', false);
+            $this->assertSame('New Git translation', $store->published($reference, 'en')['title']['translations']['text']);
+            $this->postJson($publicationUrl, ['revision' => $rebased->json('revision')])->assertOk();
+            $this->assertSame('Reviewed draft', $store->published($reference, 'en')['title']['translations']['text']);
             $this->assertSame('Ein Titel', Entry::find($entry->id())->value('title'));
         } finally {
             $entry->delete();

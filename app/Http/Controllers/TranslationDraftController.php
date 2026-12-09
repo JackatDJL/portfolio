@@ -32,6 +32,7 @@ final class TranslationDraftController
         ['reference' => $reference, 'field' => $field, 'locale' => $locale] = $input;
         $source = $editorial->source($reference, $field);
         $draft = $store->draft($reference, $locale);
+        $publication = $store->publishedFingerprint($reference, $locale);
         $published = $store->published($reference, $locale) ?? [];
         abort_if(! empty($draft['fields'][$field]['translations']) || ! empty($published[$field]['translations']), 409, 'Für dieses Feld gibt es bereits eine Übersetzung.');
 
@@ -55,7 +56,7 @@ final class TranslationDraftController
             'value' => $fieldText->apply($field, $source, $translated),
         ];
 
-        return response()->json($store->saveDraft($reference, $locale, $draft['revision'], $fields))
+        return response()->json($store->saveDraft($reference, $locale, $draft['revision'], $fields, $publication))
             ->header('Cache-Control', 'private, no-store');
     }
 }

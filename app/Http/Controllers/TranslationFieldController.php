@@ -36,8 +36,12 @@ final class TranslationFieldController
         $draft = $this->store->draft($reference, $locale);
         $public = $this->store->published($reference, $locale)[$field] ?? null;
 
+        $publication = $this->store->publishedFingerprint($reference, $locale);
+
         return $this->response([
             'revision' => $draft['revision'],
+            'publication' => $publication,
+            'publication_changed' => isset($draft['published_base']) && $draft['published_base'] !== $publication,
             'source' => $source,
             'fingerprint' => $this->fingerprint($source),
             'text' => $this->fieldText->leaves($field, $source),
@@ -54,6 +58,8 @@ final class TranslationFieldController
             'source' => ['required', 'string', 'size:64'],
             'translations' => ['present', 'array'],
             'translations.*' => ['nullable', 'string', 'max:25000'],
+            'publication' => ['sometimes', 'required', 'string', 'size:64'],
+            'adopt_publication' => ['sometimes', 'boolean'],
             'confirmed' => ['sometimes', 'array'],
             'confirmed.*' => ['string'],
         ]);
@@ -80,7 +86,12 @@ final class TranslationFieldController
             'value' => $this->fieldText->apply($field, $source, array_replace(array_fill_keys(array_keys($text), ''), $translated)),
         ];
 
-        return $this->response($this->store->saveDraft($reference, $locale, $input['revision'] ?? '', $fields));
+        $adopt = $input['adopt_publication'] ?? false;
+        abort_if($adopt && ! isset($input['publication']), 422);
+
+        return $this->response($this->store->saveDraft(
+            $reference, $locale, $input['revision'] ?? '', $fields, $input['publication'] ?? null, $adopt,
+        ));
     }
 
     public function publish(Request $request, string $reference, string $locale): JsonResponse
