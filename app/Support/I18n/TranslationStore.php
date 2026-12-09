@@ -103,7 +103,7 @@ final class TranslationStore
 
     private function draftPath(string $reference, string $locale): string
     {
-        return storage_path('app/private/translations/'.$this->filename($reference, $locale));
+        return rtrim(config('portfolio-i18n.draft_path', storage_path('app/private/translations')), '/').'/'.$this->filename($reference, $locale);
     }
 
     private function publishedPath(string $reference, string $locale): string

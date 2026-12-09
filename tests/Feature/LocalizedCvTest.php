@@ -25,7 +25,11 @@ final class LocalizedCvTest extends TestCase
         $profile->save();
         $paths = storage_path('app/private/translations/test-'.Str::uuid().'.lock');
         $directory = storage_path('app/private/translations/test-'.Str::uuid());
-        config(['content-sync.lock_path' => $paths, 'portfolio-i18n.published_path' => $directory]);
+        config([
+            'content-sync.lock_path' => $paths,
+            'portfolio-i18n.published_path' => $directory.'/approved',
+            'portfolio-i18n.draft_path' => $directory.'/drafts',
+        ]);
 
         $store = app(TranslationStore::class);
         $published = [];

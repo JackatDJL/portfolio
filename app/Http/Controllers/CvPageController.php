@@ -102,7 +102,7 @@ final class CvPageController extends Controller
 
         try {
             return response((new View)
-            ->template(! $application && $resolved['profile'] ? 'cv/profile' : 'cv/show')
+            ->template('cv/show')
             ->layout('layout')
             ->with([
                 'title' => __('cv.title'),
