@@ -56,7 +56,7 @@ final class PublishedTranslationTest extends TestCase
         } finally {
             $store->unpublish($reference, 'en');
             $store->unpublish($reference, 'ja');
-            File::replace($settings->path(), $original);
+            File::replace($settings->path(), $original, 0644);
             File::delete(config('content-sync.lock_path'));
             $entry->delete();
         }

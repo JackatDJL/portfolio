@@ -32,7 +32,7 @@ final class TranslationDraftTest extends TestCase
             $this->patchJson(cp_route('globals.variables.update', 'languages'), ['targets' => ['en', 'invalid']])
                 ->assertUnprocessable();
         } finally {
-            File::replace($path, $original);
+            File::replace($path, $original, 0644);
         }
     }
 
@@ -85,7 +85,7 @@ final class TranslationDraftTest extends TestCase
             $this->assertSame('Ein Titel', Entry::find($entry->id())->value('title'));
         } finally {
             $entry->delete();
-            File::replace($settingsPath, $previousSettings);
+            File::replace($settingsPath, $previousSettings, 0644);
             File::delete(config('content-sync.lock_path'));
             File::delete([$draftPath, $publishedPath]);
         }
