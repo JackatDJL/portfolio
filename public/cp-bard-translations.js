@@ -43,7 +43,13 @@ Statamic.booting(() => {
     }
 
     function sourceBlockId(key) {
-        return key.match(/@([a-f0-9-]{36})\//g)?.at(-1)?.slice(1, -1) ?? null;
+        const set = key.match(/^@(set-[a-zA-Z0-9_-]+)\//)?.[1];
+        const block = key.match(/@([a-f0-9-]{36})\//g)?.at(-1)?.slice(1, -1);
+        return set && block ? set + '/' + block : set ?? block ?? null;
+    }
+
+    function sourceSelector(id) {
+        return id.split('/').map(part => '[data-portfolio-translation-id="' + CSS.escape(part) + '"]').join(' ');
     }
 
     Statamic.$components.register('PortfolioTranslationToolbar', {
@@ -91,34 +97,42 @@ Statamic.booting(() => {
                 const alignment = panel?.querySelector('[data-portfolio-alignment]')?.sheet;
                 if (!alignment) return;
 
-                const blocks = new Map(Array.from(this.editor.view.dom.querySelectorAll('[data-portfolio-translation-id]'),
-                    node => [node.dataset.portfolioTranslationId, node]));
                 const groups = new Map();
                 for (const row of panel.querySelectorAll('.portfolio-translation-row')) {
                     row.style.removeProperty('margin-block-start');
-                    const block = blocks.get(row.dataset.sourceBlock);
+                    const id = row.dataset.sourceBlock;
+                    const block = id && this.editor.view.dom.querySelector(sourceSelector(id));
                     if (!block) continue;
-                    if (!groups.has(block)) groups.set(block, []);
-                    groups.get(block).push(row);
+                    if (!groups.has(id)) groups.set(id, { block, rows: [] });
+                    groups.get(id).rows.push(row);
                 }
                 while (alignment.cssRules.length) alignment.deleteRule(0);
 
-                for (const [block, rows] of groups) {
+                for (const [id, { block, rows }] of groups) {
                     const first = rows[0];
                     const offset = block.getBoundingClientRect().top - first.getBoundingClientRect().top;
                     first.style.marginBlockStart = Math.max(0, offset) + 'px';
                     const height = rows.at(-1).getBoundingClientRect().bottom - first.getBoundingClientRect().top;
                     const selector = '[data-portfolio-translation-split="' + this.splitId + '"] '
-                        + '[data-portfolio-translation-id="' + CSS.escape(block.dataset.portfolioTranslationId) + '"]';
+                        + sourceSelector(id);
                     alignment.insertRule(selector + ' { --portfolio-translation-height: '
                         + Math.ceil(height + Math.max(0, -offset)) + 'px; }');
                 }
             },
             updateSourceOrder() {
-                this.sourceOrder = Object.fromEntries(
-                    Array.from(this.editor.view.dom.querySelectorAll('[data-portfolio-translation-id]'),
-                        (node, index) => [node.dataset.portfolioTranslationId, index]),
-                );
+                this.editor.state.doc.forEach((node, offset) => {
+                    if (node.type.name !== 'set' || !/^[a-zA-Z0-9_-]+$/.test(node.attrs.id ?? '')) return;
+                    const element = this.editor.view.nodeDOM(offset);
+                    if (element instanceof HTMLElement) element.dataset.portfolioTranslationId = 'set-' + node.attrs.id;
+                });
+                this.sourceOrder = Object.fromEntries(Array.from(
+                    this.editor.view.dom.querySelectorAll('[data-portfolio-translation-id]'),
+                    (node, index) => {
+                        const id = node.dataset.portfolioTranslationId;
+                        const set = node.parentElement.closest('[data-portfolio-translation-id^="set-"]');
+                        return [set ? set.dataset.portfolioTranslationId + '/' + id : id, index];
+                    },
+                ));
             },
             close() {
                 cancelAnimationFrame(this.alignmentFrame);
@@ -220,7 +234,7 @@ Statamic.booting(() => {
                 const colors = { current: '#15803d', stale: '#a16207', missing: '#b91c1c' };
                 return Array.from(statusByBlock, ([id, status]) =>
                     '[data-portfolio-translation-split="' + this.splitId + '"] '
-                    + '[data-portfolio-translation-id="' + id + '"] { box-shadow: inset .2rem 0 ' + colors[status] + '; }'
+                    + sourceSelector(id) + ' { box-shadow: inset .2rem 0 ' + colors[status] + '; }'
                 ).join('\n');
             },
             status(key) {
@@ -265,7 +279,7 @@ Statamic.booting(() => {
                 const status = this.status(key);
                 const id = 'translation-' + this.editor.instanceId + '-' + index;
                 const block = sourceBlockId(key);
-                const findSource = () => block && this.editor.view.dom.querySelector('[data-portfolio-translation-id="' + block + '"]');
+                const findSource = () => block && this.editor.view.dom.querySelector(sourceSelector(block));
                 return h('div', { key, class: 'portfolio-translation-row', 'data-source-block': block }, [
                     h('label', { id }, descriptions[status] + ' · ' + source),
                     h('div', {
