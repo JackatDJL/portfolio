@@ -57,9 +57,11 @@ class InternshipCvTest extends TestCase
             $this->assertStringContainsString((string) $prex->value('internship_summary'), $projectText);
             $this->assertStringNotContainsString((string) $prex->value('summary'), $projectText);
 
-            $this->assertStringContainsString('Hauptentwickler und Maintainer für volt.link', $experienceText);
+            $voltLink = Entries::query()->where('collection', 'experience')->where('slug', 'volt-link-hauptentwicklung-und-infrastruktur')->where('published', true)->first();
+            $this->assertNotNull($voltLink, 'The fixture needs the volt.link experience.');
+            $this->assertStringContainsString((string) $voltLink->value('title'), $experienceText);
             $this->assertStringContainsString('Volt Europa', $experienceText);
-            $this->assertStringContainsString('Auf Europa-Ebene entwickle und warte ich die Infrastruktur von volt.link.', $experienceText);
+            $this->assertStringContainsString((string) $voltLink->value('summary'), $experienceText);
             $this->assertStringNotContainsString('>Verantwortung</h2>', $html);
             $this->assertStringNotContainsString('Kurzprofil</h2>', $html);
             $this->assertStringContainsString($focus, $plainHtml);
