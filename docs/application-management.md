@@ -2,6 +2,12 @@
 
 Applications are managed in Statamic under **Content → Bewerbungen**. There is no public application index or email action. Optional scoped recipient PDF links are documented in [the PDF workflow](application-pdf-workflow.md). CV grants do not grant application access. Only Statamic super users can manage the collection, its defaults and its document container. This restriction runs before Statamic's broad `configure collections` and asset permissions.
 
+The **Bewerbungen** listing sorts by reference, organisation, position, latest correspondence, CV profile or status. Every row shows four connected status circles: Entwurf, Bereit, Versendet and Antwort. The final circle shows a conversation arrow, acceptance check, rejection cross or withdrawal mark when that outcome exists. A sent application shows an orange clock after 14 days without a reply, measured from the latest outgoing correspondence or, when no correspondence is logged, the saved send date. Logging an incoming correspondence clears the clock; changing the workflow status also ends the waiting period. The send date is stored in the encrypted Verlauf group.
+
+Example Control Panel screenshot using synthetic data only.
+
+![Sortable Bewerbungen overview with four-step status circles](screenshots/application-overview.png)
+
 ## Editing an application
 
 1. Create an entry and choose a neutral internal reference, such as `2027-001`. The reference and workflow status are unencrypted metadata. Put organisation, position, recipient and contact information in the protected Empfänger tab. The Übersicht shows the current status, organisation, position, latest correspondence, next follow-up and decrypted private notes to super users only.
