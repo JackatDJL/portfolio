@@ -36,6 +36,7 @@
     const empty = root.querySelector('[data-empty]');
     const retry = root.querySelector('[data-retry]');
     let applications = [];
+    let loaded = false;
     let sortKey = 'status';
     let sortDirection = 1;
 
@@ -114,6 +115,7 @@
     };
 
     const renderRows = () => {
+        if (!loaded) return;
         const query = search.value.trim().toLocaleLowerCase('de-DE');
         const selectedStatus = filter.value;
         const visible = applications.filter((application) => {
@@ -192,6 +194,7 @@
     };
 
     const load = async () => {
+        loaded = false;
         retry.hidden = true;
         message.hidden = false;
         message.textContent = 'Lade Bewerbungen …';
@@ -204,6 +207,7 @@
             if (!response.ok) throw new Error('Bewerbungen konnten nicht geladen werden.');
             const data = await response.json();
             applications = Array.isArray(data.applications) ? data.applications : [];
+            loaded = true;
             renderRows();
         } catch (error) {
             if (error.name === 'AbortError') return;
