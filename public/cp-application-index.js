@@ -168,7 +168,7 @@
                 date.textContent = dateText(application.last_correspondence.date) || 'Datum nicht verfügbar';
                 correspondence.append(date);
                 const direction = document.createElement('small');
-                direction.textContent = application.last_correspondence.direction === 'incoming' ? 'Antwort' : 'Gesendet';
+                direction.textContent = application.last_correspondence.direction === 'incoming' ? 'Antwort' : (application.last_correspondence.direction === 'outgoing' ? 'Gesendet' : 'Richtung unbekannt');
                 correspondence.append(direction);
             } else {
                 correspondence.textContent = 'Noch keine Korrespondenz';

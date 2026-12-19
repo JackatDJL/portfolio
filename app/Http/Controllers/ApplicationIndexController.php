@@ -54,9 +54,16 @@ final class ApplicationIndexController extends Controller
                 $timerDate = null;
 
                 if ($status === 'sent') {
-                    if ($lastCorrespondence) {
-                        if (($lastCorrespondence['direction'] ?? '') === 'outgoing') {
-                            $timerDate = $lastCorrespondence['date'];
+                    $timerCorrespondence = collect($tracking['correspondence'] ?? [])
+                        ->filter(fn ($item) => is_array($item)
+                            && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($item['date'] ?? ''))
+                            && in_array($item['direction'] ?? null, ['incoming', 'outgoing'], true)
+                            && (! $sentDate || $item['date'] >= $sentDate))
+                        ->sortByDesc(fn ($item) => [$item['date'], ($item['direction'] ?? '') === 'incoming' ? 1 : 0])
+                        ->first();
+                    if ($timerCorrespondence) {
+                        if ($timerCorrespondence['direction'] === 'outgoing') {
+                            $timerDate = $timerCorrespondence['date'];
                         }
                     } else {
                         $timerDate = $sentDate ?: ApplicationData::date($entry);
