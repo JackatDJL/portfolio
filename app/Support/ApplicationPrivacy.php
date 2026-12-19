@@ -157,6 +157,13 @@ final class ApplicationPrivacy
                 }
             }
             $tracking = ApplicationData::group($entry, 'tracking');
+            if ($entry->value('application_status', 'draft') === 'sent') {
+                $tracking['sent_date'] ??= $entry->getOriginal('application_status') === 'sent'
+                    ? ApplicationData::date($entry)
+                    : now()->toDateString();
+            } else {
+                unset($tracking['sent_date']);
+            }
             $tracking['application_date'] ??= now()->toDateString();
             $entry->set('tracking', ApplicationData::encrypt([$tracking]));
             $recipient = ApplicationData::group($entry, 'recipient');

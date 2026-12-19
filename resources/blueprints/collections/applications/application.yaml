@@ -16,6 +16,7 @@ tabs:
         field:
           type: select
           display: Status
+          instructions: Entwurf → Bereit → Versendet. Nach 14 Tagen ohne Antwort erscheint eine orange Uhr. Gespräch, Zusage, Absage und Zurückgezogen beenden die Wartephase.
           options:
             draft: Entwurf
             ready: Bereit
@@ -777,6 +778,15 @@ tabs:
               default: none
               validate:
               - in:none,planned,done
+          - handle: sent_date
+            field:
+              type: date
+              display: Internes Versanddatum
+              format: Y-m-d
+              mode: single
+              time_enabled: false
+              visibility: hidden
+              always_save: true
           - handle: follow_up_date
             field:
               type: date

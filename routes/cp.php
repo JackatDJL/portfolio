@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\ApplicationIndexController;
 use App\Http\Controllers\ApplicationHandwrittenSignatureController;
 use App\Http\Controllers\ApplicationPdfController;
 use App\Http\Controllers\ApplicationSignatureController;
@@ -27,6 +28,8 @@ Route::post('/pdf-compiler/recompile', [PdfCompilerControlController::class, 're
 Route::post('/pdf-compiler/clear-cache', [PdfCompilerControlController::class, 'clearCache'])->name('pdf-compiler.clear-cache');
 
 Route::post('/applications/{id}/reset-date', [ApplicationController::class, 'resetDate'])->name('applications.reset-date');
+Route::get('/applications/overview', [ApplicationIndexController::class, 'index'])->name('applications.overview');
+Route::get('/applications/overview/data', [ApplicationIndexController::class, 'data'])->name('applications.overview.data');
 Route::post('/applications/{id}/recompile.pdf', [ApplicationPdfController::class, 'recompile'])->middleware('throttle:application-pdf')->name('applications.recompile');
 Route::get('/applications/handwritten-signature/{source?}', [ApplicationHandwrittenSignatureController::class, 'show'])->where('source', 'example')->name('applications.handwritten-signature.show');
 Route::post('/applications/handwritten-signature/{source?}', [ApplicationHandwrittenSignatureController::class, 'store'])->middleware('throttle:application-pdf')->where('source', 'example')->name('applications.handwritten-signature.store');
