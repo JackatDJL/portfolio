@@ -46,7 +46,7 @@ final class ApplicationIndexController extends Controller
                 }
                 $lastCorrespondence = collect($tracking['correspondence'] ?? [])
                     ->filter(fn ($item) => is_array($item) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($item['date'] ?? '')))
-                    ->sortByDesc('date')
+                    ->sortByDesc(fn ($item) => [$item['date'], ($item['direction'] ?? '') === 'incoming' ? 1 : 0])
                     ->first();
 
                 $status = (string) $entry->value('application_status', 'draft');
