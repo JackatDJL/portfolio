@@ -1,11 +1,9 @@
 ---
 id: e66a4d87-f8bd-4159-b604-3d048634d47d
-published: false
 blueprint: cv_profile
-title: 'Byro | Technical Internship'
+title: Byro
 recipient_name: 'Byro · Rico Soots'
 application_year: 2027
-optional_context: 'Technical internship / part-time software engineering opportunity (remote, alongside school).'
 source_mode: template_override
 content_template: 574eaf4d-2bc8-492a-bb3e-8081de884158
 interactive_timeline: inherit
@@ -70,5 +68,5 @@ projects:
   - 1b4ba371-c0b4-4fae-8a93-1f2fabf11477
   - 5807f242-6c88-4a60-aea5-a529ffa75110
 updated_by: 7098a585-4701-4963-95aa-52c0d85d3e7d
-updated_at: 1798124606
+updated_at: 1798124792
 ---
