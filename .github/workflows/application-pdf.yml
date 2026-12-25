@@ -74,7 +74,16 @@ jobs:
           bun install --frozen-lockfile
           bun run build
       - name: Run application PDF integration tests
-        run: php artisan test --compact --filter='ApplicationPdfWorkflowTest|ApplicationManagementTest|ApplicationSignatureWorkflowTest|ApplicationHandwrittenSignatureTest|PrivateCvSignatureTest|CvNavigationTest|CvProfileResolutionTest|InternshipCvTest'
+        run: >-
+          php scripts/test-parallel.php
+          tests/Feature/ApplicationPdfWorkflowTest.php
+          tests/Feature/ApplicationManagementTest.php
+          tests/Feature/ApplicationSignatureWorkflowTest.php
+          tests/Feature/ApplicationHandwrittenSignatureTest.php
+          tests/Feature/PrivateCvSignatureTest.php
+          tests/Feature/CvNavigationTest.php
+          tests/Feature/CvProfileResolutionTest.php
+          tests/Feature/InternshipCvTest.php
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
       - name: Run handwritten signature CP browser regression
