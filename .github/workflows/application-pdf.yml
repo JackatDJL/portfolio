@@ -22,6 +22,7 @@ on:
       - 'scripts/*application*pdf*'
       - 'scripts/render-private-signature-evidence.php'
       - 'scripts/application-signatures.py'
+      - 'scripts/test-parallel.php'
       - 'tests/**'
       - 'content/collections/cv_profiles/**'
       - 'content/collections/cv_profile_templates/**'
@@ -58,8 +59,15 @@ jobs:
           python-version: '3.12'
       - name: Install PDF tooling
         run: |
+          # Package triggers build every TeX format, which takes longer than the download.
+          # Skip that during installation and build only the one these tests use.
+          # apt gives package scripts its own PATH, so the no-op has to be added there.
+          mkdir "$RUNNER_TEMP/skip-tex-formats"
+          printf '#!/bin/sh\nexit 0\n' | install -m 0755 /dev/stdin "$RUNNER_TEMP/skip-tex-formats/fmtutil"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-extra texlive-lang-german texlive-pictures texlive-fonts-recommended poppler-utils
+          sudo apt-get install -y --no-install-recommends -o DPkg::Path="$RUNNER_TEMP/skip-tex-formats:/usr/sbin:/usr/bin:/sbin:/bin" texlive-luatex texlive-latex-extra texlive-lang-german texlive-pictures texlive-fonts-recommended poppler-utils
+          sudo fmtutil-sys --byfmt lualatex >/dev/null
+          kpsewhich -engine=luahbtex lualatex.fmt
           python -m pip install -r requirements-pdf.txt
       - uses: oven-sh/setup-bun@v2
         with:
@@ -74,7 +82,16 @@ jobs:
           bun install --frozen-lockfile
           bun run build
       - name: Run application PDF integration tests
-        run: php artisan test --compact --filter='ApplicationPdfWorkflowTest|ApplicationManagementTest|ApplicationSignatureWorkflowTest|ApplicationHandwrittenSignatureTest|PrivateCvSignatureTest|CvNavigationTest|CvProfileResolutionTest|InternshipCvTest'
+        run: >-
+          php scripts/test-parallel.php
+          tests/Feature/ApplicationPdfWorkflowTest.php
+          tests/Feature/ApplicationManagementTest.php
+          tests/Feature/ApplicationSignatureWorkflowTest.php
+          tests/Feature/ApplicationHandwrittenSignatureTest.php
+          tests/Feature/PrivateCvSignatureTest.php
+          tests/Feature/CvNavigationTest.php
+          tests/Feature/CvProfileResolutionTest.php
+          tests/Feature/InternshipCvTest.php
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
       - name: Run handwritten signature CP browser regression
