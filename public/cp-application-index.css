@@ -1,0 +1,316 @@
+.app-application-index {
+    max-width: 100rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 2.4vw, 2.25rem);
+}
+
+.app-application-index__header,
+.app-application-index__actions,
+.app-application-index__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.app-application-index__header {
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.app-application-index__header h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.app-application-index__header p {
+    margin: .45rem 0 0;
+    color: color-mix(in srgb, currentColor 68%, transparent);
+}
+
+.app-application-index__actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.app-application-index__panel {
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    border-radius: .65rem;
+    background: color-mix(in srgb, currentColor 3%, transparent);
+}
+
+.app-application-index__toolbar {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding: 1rem;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.app-application-index__search {
+    display: flex;
+    width: min(30rem, 100%);
+    min-height: 2.6rem;
+    align-items: center;
+    gap: .6rem;
+    padding: 0 .75rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: .45rem;
+    background: color-mix(in srgb, currentColor 2%, transparent);
+}
+
+.app-application-index__search svg {
+    width: 1.1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.7;
+    opacity: .7;
+}
+
+.app-application-index__search input,
+.app-application-index__filter select {
+    min-width: 0;
+    min-height: 2.6rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.app-application-index__search input {
+    width: 100%;
+}
+
+.app-application-index__filter {
+    display: flex;
+    min-height: 2.6rem;
+    align-items: center;
+    padding-inline: .65rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: .45rem;
+    background: color-mix(in srgb, currentColor 2%, transparent);
+}
+
+.app-application-index__filter select {
+    cursor: pointer;
+}
+
+.app-application-index__count {
+    margin: 0 0 0 auto;
+    color: color-mix(in srgb, currentColor 68%, transparent);
+    font-size: .9rem;
+}
+
+.app-application-index__message {
+    margin: 0;
+    padding: 1.2rem 1rem;
+    color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.app-application-index__retry {
+    margin: 0 1rem 1rem;
+}
+
+.app-application-index__table-wrap {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+}
+
+.app-application-index__table {
+    width: 100%;
+    min-width: 61rem;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.app-application-index__table th,
+.app-application-index__table td {
+    padding: .8rem .85rem;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    vertical-align: middle;
+}
+
+.app-application-index__table thead th {
+    color: color-mix(in srgb, currentColor 67%, transparent);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.app-application-index__table thead button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .15rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.app-application-index__table thead button:hover {
+    color: currentColor;
+}
+
+.app-application-index__table thead button:focus-visible,
+.app-application-index__search:focus-within,
+.app-application-index__filter:focus-within {
+    outline: 2px solid #6f80ff;
+    outline-offset: 2px;
+}
+
+.app-application-index__table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.app-application-index__table tbody tr:hover {
+    background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.app-application-index__table tbody th {
+    font-weight: 550;
+}
+
+.app-application-index__table tbody th a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.app-application-index__table tbody th a:hover {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+.app-application-index__table td {
+    max-width: 18rem;
+    overflow-wrap: anywhere;
+}
+
+.app-application-index__table td small,
+.app-application-index__date {
+    display: block;
+}
+
+.app-application-index__table td small {
+    margin-top: .15rem;
+    color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.app-application-index__muted {
+    color: color-mix(in srgb, currentColor 58%, transparent);
+}
+
+.app-application-index__status {
+    display: inline-flex;
+    width: 9rem;
+    align-items: center;
+    vertical-align: middle;
+}
+
+.app-application-index__step {
+    position: relative;
+    display: grid;
+    width: 25%;
+    flex: none;
+    place-items: center;
+    color: #88919d;
+}
+
+.app-application-index__step::before {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: color-mix(in srgb, currentColor 32%, transparent);
+    content: '';
+}
+
+.app-application-index__step:first-child::before { display: none; }
+
+.app-application-index__step--connected::before,
+.app-application-index__step--complete::before {
+    background: #39a97a;
+}
+
+.app-application-index__step-circle {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 1.65rem;
+    height: 1.65rem;
+    place-items: center;
+    border: 1.5px solid color-mix(in srgb, currentColor 76%, transparent);
+    border-radius: 50%;
+    background: var(--color-bg-primary, Canvas);
+    color: inherit;
+}
+
+.app-application-index__step-circle svg {
+    width: .9rem;
+    height: .9rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.app-application-index__step--complete,
+.app-application-index__step--ready,
+.app-application-index__step--accepted { color: #39a97a; }
+.app-application-index__step--sent { color: #668fdf; }
+.app-application-index__step--interview { color: #a17bd1; }
+.app-application-index__step--rejected { color: #e16b6b; }
+.app-application-index__step--withdrawn { color: #9099a5; }
+.app-application-index__step--overdue { color: #f0a13c; }
+.app-application-index__step--upcoming { opacity: .48; }
+
+.app-application-index__empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    color: color-mix(in srgb, currentColor 65%, transparent);
+    text-align: center;
+}
+
+@media (max-width: 48rem) {
+    .app-application-index__header {
+        display: grid;
+    }
+
+    .app-application-index__actions {
+        justify-content: flex-start;
+    }
+
+    .app-application-index__toolbar {
+        align-items: stretch;
+    }
+
+    .app-application-index__search,
+    .app-application-index__filter {
+        width: 100%;
+    }
+
+    .app-application-index__count {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-application-index *,
+    .app-application-index *::before,
+    .app-application-index *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

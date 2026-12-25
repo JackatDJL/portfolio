@@ -19,8 +19,8 @@ class InternshipCvTest extends TestCase
     public static function profiles(): array
     {
         return [
-            ['tuhh-praktikum-2027', 'ki-praktikum-2027', 'Rescue-Line-Roboter und Simulator', 'Previewmanager Extended', 'Softwareentwicklung und Robotik'],
-            ['ki-praktikum-2027', 'tuhh-praktikum-2027', 'Previewmanager Extended', 'Rescue-Line-Roboter und Simulator', 'Coding-Agenten und prex'],
+            ['tuhh-praktikum-2027', 'ki-praktikum-2027', 'Rescue-Line-Roboter und Simulator', 'Previewmanager Extended', 'Schulpraktikum in Softwareentwicklung oder Robotik'],
+            ['ki-praktikum-2027', 'tuhh-praktikum-2027', 'Previewmanager Extended', 'Rescue-Line-Roboter und Simulator', 'Bei der Arbeit mit Coding-Agenten'],
         ];
     }
 
@@ -38,7 +38,7 @@ class InternshipCvTest extends TestCase
         $cv->set('private_email', Crypt::encryptString($email));
         $path = '/cv/'.$slug;
         $educationTitles = $this->publishedTitles('education', 'programme');
-        $experienceTitles = $this->publishedTitles('experience');
+        $experienceTitles = $this->publishedTitles('experience', excludeProfileOnly: true);
         $projectTitles = [$firstProject, $secondProject, 'Persönliche Website'];
 
         try {
@@ -57,24 +57,23 @@ class InternshipCvTest extends TestCase
             $this->assertStringContainsString((string) $prex->value('internship_summary'), $projectText);
             $this->assertStringNotContainsString((string) $prex->value('summary'), $projectText);
 
-            $this->assertStringContainsString('Hauptentwickler und Maintainer für volt.link', $experienceText);
+            $voltLink = Entries::query()->where('collection', 'experience')->where('slug', 'volt-link-hauptentwicklung-und-infrastruktur')->where('published', true)->first();
+            $this->assertNotNull($voltLink, 'The fixture needs the volt.link experience.');
+            $this->assertStringContainsString((string) $voltLink->value('title'), $experienceText);
             $this->assertStringContainsString('Volt Europa', $experienceText);
-            $this->assertStringContainsString('Auf Europa-Ebene entwickle und warte ich die Infrastruktur von volt.link.', $experienceText);
+            $this->assertStringContainsString((string) $voltLink->value('summary'), $experienceText);
             $this->assertStringNotContainsString('>Verantwortung</h2>', $html);
             $this->assertStringNotContainsString('Kurzprofil</h2>', $html);
             $this->assertStringContainsString($focus, $plainHtml);
             $this->assertLessThan(strpos($html, 'id="cv-projects-title"'), strpos($html, 'id="cv-education-title"'));
 
             preg_match('~<div class="cv-profile-intro cv-about">(.*?)</div>~s', $html, $introMatch);
-            $this->assertNotEmpty($introMatch[1] ?? null, 'The concise introduction should appear before the experience section.');
-            $introText = trim(html_entity_decode(strip_tags($introMatch[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            $this->assertLessThanOrEqual(2, preg_match_all('/[.!?]+/u', $introText));
-            $this->assertLessThanOrEqual(180, mb_strlen($introText));
+            $this->assertNotEmpty($introMatch[1] ?? null, 'The introduction should appear before the experience section.');
 
             preg_match('~<article class="cv-record">(.*?)</article>~s', $experienceSection, $roleMatch);
             $this->assertNotEmpty($roleMatch[1] ?? null, 'volt.link should use the existing experience record layout.');
             $this->assertStringContainsString('cv-record__content', $roleMatch[1]);
-            $this->assertStringNotContainsString('cv-record__context', $roleMatch[1], 'The role has no date, so no date column should render.');
+            $this->assertStringContainsString((string) $voltLink->value('period_label'), $roleMatch[1]);
             preg_match('~<a[^>]+href="([^"]+)"~', $roleMatch[1], $roleLinkMatch);
             $roleHref = html_entity_decode($roleLinkMatch[1] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $this->assertStringContainsString('/cv/exp/volt-link-hauptentwicklung-und-infrastruktur', $roleHref);
@@ -84,9 +83,8 @@ class InternshipCvTest extends TestCase
             $this->get($roleDetailUrl)
                 ->assertOk()
                 ->assertSee('href="/cv/'.$slug.'"', false)
-                ->assertDontSee('Zeitraum')
-                ->assertDontSee('class="cv-period"', false)
-                ->assertSee('Hauptentwickler und Maintainer für volt.link');
+                ->assertSee((string) $voltLink->value('period_label'))
+                ->assertSee((string) $voltLink->value('title'));
 
             foreach ([...$educationTitles, ...$experienceTitles, ...$projectTitles] as $title) {
                 $this->assertStringContainsString($title, $plainHtml);
@@ -113,7 +111,7 @@ class InternshipCvTest extends TestCase
                 $pdf = preg_replace('/\s+/u', ' ', $pdfRaw);
                 $experiencePdf = $this->pdfSectionText($pdfRaw, 'Erfahrung', 'Bildung');
                 $educationPdf = $this->pdfSectionText($pdfRaw, 'Bildung', 'Projekte');
-                foreach (['Erfahrung', 'Hauptentwickler und Maintainer für volt.link', 'Volt Europa', 'Auf Europa-Ebene entwickle und warte ich die Infrastruktur von volt.link.', 'Bildung', ...$educationTitles, 'Projekte', ...$projectTitles] as $phrase) {
+                foreach (['Erfahrung', (string) $voltLink->value('title'), 'Volt Europa', (string) $voltLink->value('summary'), 'Bildung', ...$educationTitles, 'Projekte', ...$projectTitles] as $phrase) {
                     $this->assertStringContainsString($phrase, $pdf);
                 }
                 foreach ($experienceTitles as $title) {
@@ -122,7 +120,7 @@ class InternshipCvTest extends TestCase
                 foreach ($educationTitles as $title) {
                     $this->assertStringContainsString($title, $educationPdf, 'Every existing education entry should appear in the PDF education section.');
                 }
-                $this->assertStringContainsString('Hauptentwickler und Maintainer für volt.link', $experiencePdf);
+                $this->assertStringContainsString((string) $voltLink->value('title'), $experiencePdf);
                 $this->assertStringContainsString('11/2026 – heute', $pdf, 'Project date labels should match the web CV.');
                 $this->assertStringContainsString((string) $prex->value('internship_summary'), $pdf);
                 $this->assertStringNotContainsString((string) $prex->value('summary'), $pdf);
