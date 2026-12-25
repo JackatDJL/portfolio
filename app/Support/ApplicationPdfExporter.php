@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Signatures\ApplicationCompositeSource;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Statamic\Contracts\Entries\Entry;
 use Statamic\Facades\Asset;
@@ -256,9 +257,6 @@ final class ApplicationPdfExporter implements ApplicationCompositeSource
 
     private function key(Entry $entry, array $cv, string $source, array $documents): string
     {
-        $process = new Process([config('applications.python'), base_path('scripts/compose-application-pdf.py'), '--version']);
-        $process->setTimeout(5);
-        $process->mustRun();
         $files = [__FILE__, base_path('app/Support/ApplicationLetter.php'), base_path('app/Support/ApplicationData.php'), base_path('app/Support/CvPrivateData.php'), base_path('app/Support/PrivateHandwrittenSignature.php'), base_path('scripts/compose-application-pdf.py'), base_path('requirements-pdf.txt'), (new \ReflectionClass($this->postProcessor))->getFileName()];
         $files = [...$files, ...glob(base_path('resources/application-fonts/*.ttf'))];
         $fingerprintCv = $cv;
@@ -274,11 +272,32 @@ final class ApplicationPdfExporter implements ApplicationCompositeSource
             'cv' => $this->renderer->fingerprint($fingerprintCv), 'letter' => $stableSource,
             'documents' => array_map(fn ($document) => [$document['label'], $document['sha256']], $documents),
             'code' => array_map(fn ($file) => hash_file('sha256', $file), $files),
-            'composer' => trim($process->getOutput()), 'limits' => [config('applications.max_pages'), config('applications.max_total_bytes')],
+            'composer' => $this->composerVersion(), 'limits' => [config('applications.max_pages'), config('applications.max_total_bytes')],
             'post_processor' => [get_class($this->postProcessor), $this->postProcessor->version()],
         ];
 
         return hash_hmac('sha256', json_encode($fingerprint, JSON_THROW_ON_ERROR), config('app.key'));
+    }
+
+    /** Starting Python and importing pypdf only to read a pinned version dominates a cache hit. */
+    private function composerVersion(): string
+    {
+        $python = (string) config('applications.python');
+        $script = base_path('scripts/compose-application-pdf.py');
+        $key = 'application-pdf-composer:'.hash('sha256', implode("\0", [
+            $python,
+            (string) @filemtime($python),
+            hash_file('sha256', $script),
+            hash_file('sha256', base_path('requirements-pdf.txt')),
+        ]));
+
+        return Cache::remember($key, now()->addHour(), function () use ($python, $script): string {
+            $process = new Process([$python, $script, '--version']);
+            $process->setTimeout(5);
+            $process->mustRun();
+
+            return trim($process->getOutput());
+        });
     }
 
     private function valid(string $path): bool
