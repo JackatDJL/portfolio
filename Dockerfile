@@ -55,9 +55,21 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer-bin /usr/bin/composer /usr/local/bin/composer
-COPY . .
+
+# Dependencies come before the application source so that a code change reuses these layers.
+COPY requirements-pdf.txt ./
 RUN python3 -m venv /opt/portfolio-pdf \
     && /opt/portfolio-pdf/bin/pip install --no-cache-dir -r requirements-pdf.txt
+COPY composer.json composer.lock ./
+RUN composer install \
+        --no-dev \
+        --no-interaction \
+        --no-progress \
+        --prefer-dist \
+        --no-scripts \
+        --no-autoloader
+
+COPY . .
 RUN mkdir -p /var/www/html/storage/app /var/www/html/storage/framework/cache/data \
         /var/www/html/storage/framework/sessions /var/www/html/storage/framework/views \
         /var/www/html/storage/logs /var/www/html/users /run/php \
