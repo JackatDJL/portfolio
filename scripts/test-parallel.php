@@ -4,6 +4,8 @@
  * Runs PHPUnit in parallel. Several tests edit content, globals and storage in
  * place, so every worker gets its own disposable copy of the checkout.
  *
+ * Requires Linux with GNU cp and find.
+ *
  * Usage: php scripts/test-parallel.php [--workers=N] [test files...]
  */
 
@@ -55,8 +57,15 @@ $workers = min($workers, count($jobs));
 $cache = getenv('XDG_CACHE_HOME') ?: (getenv('HOME') ?: sys_get_temp_dir()).'/.cache';
 $temporary = $cache.'/jack-homepage/parallel-tests/'.bin2hex(random_bytes(6));
 mkdir($temporary, 0700, true);
-$cleanup = static function () use ($temporary): void {
-    (new Process(['rm', '-rf', '--', $temporary], null, null, null, 120))->run();
+$copies = $running = [];
+$cleanup = static function () use ($temporary, &$copies, &$running): void {
+    // Children would otherwise keep writing into the directories being removed.
+    foreach ([...$copies, ...array_column($running, 'process')] as $process) {
+        $process->stop(2);
+    }
+    if ((new Process(['rm', '-rf', '--', $temporary], null, null, null, 120))->run() !== 0) {
+        fwrite(STDERR, "Could not remove {$temporary}\n");
+    }
 };
 register_shutdown_function($cleanup);
 if (function_exists('pcntl_async_signals')) {
@@ -66,7 +75,6 @@ if (function_exists('pcntl_async_signals')) {
     }
 }
 
-$copies = [];
 for ($worker = 0; $worker < $workers; $worker++) {
     mkdir($copy = $temporary.'/'.$worker);
     // Reflinks make this nearly free on btrfs and XFS; elsewhere it is a plain copy.
@@ -83,12 +91,15 @@ foreach ($copies as $process) {
         exit(2);
     }
 }
+// A cached configuration would override the testing environment from phpunit.xml.
+foreach (array_keys($copies) as $worker) {
+    @unlink($temporary.'/'.$worker.'/bootstrap/cache/config.php');
+}
 
 $started = microtime(true);
 $total = array_sum(array_column($jobs, 'expected'));
 $ran = $failedJobs = $finished = 0;
 $count = count($jobs);
-$running = [];
 while ($jobs !== [] || $running !== []) {
     for ($worker = 0; $worker < $workers && $jobs !== []; $worker++) {
         if (isset($running[$worker])) {

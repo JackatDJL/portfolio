@@ -22,6 +22,7 @@ on:
       - 'scripts/*application*pdf*'
       - 'scripts/render-private-signature-evidence.php'
       - 'scripts/application-signatures.py'
+      - 'scripts/test-parallel.php'
       - 'tests/**'
       - 'content/collections/cv_profiles/**'
       - 'content/collections/cv_profile_templates/**'
