@@ -4,7 +4,7 @@
  * Runs PHPUnit in parallel. Several tests edit content, globals and storage in
  * place, so every worker gets its own disposable copy of the checkout.
  *
- * Requires Linux with GNU cp and find.
+ * Requires Linux with GNU cp.
  *
  * Usage: php scripts/test-parallel.php [--workers=N] [test files...]
  */
@@ -75,13 +75,12 @@ if (function_exists('pcntl_async_signals')) {
     }
 }
 
+$entries = array_values(array_diff(scandir($root), ['.', '..', '.git', 'node_modules']));
 for ($worker = 0; $worker < $workers; $worker++) {
     mkdir($copy = $temporary.'/'.$worker);
     // Reflinks make this nearly free on btrfs and XFS; elsewhere it is a plain copy.
-    $copies[$worker] = Process::fromShellCommandline(
-        'find . -mindepth 1 -maxdepth 1 ! -name .git ! -name node_modules -exec cp -a --reflink=auto -t "$TARGET" {} +',
-        $root, ['TARGET' => $copy], null, 300,
-    );
+    // cp runs without a shell or find around it, so that cleanup can stop it directly.
+    $copies[$worker] = new Process(['cp', '-a', '--reflink=auto', '-t', $copy, '--', ...$entries], $root, null, null, 300);
     $copies[$worker]->start();
 }
 foreach ($copies as $process) {
