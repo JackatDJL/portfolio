@@ -50,5 +50,7 @@ runuser -u www-data -- php artisan config:clear --no-interaction
 runuser -u www-data -- php artisan config:cache --no-interaction
 runuser -u www-data -- php artisan migrate --force --no-interaction
 runuser -u www-data -- php artisan statamic:stache:refresh --no-interaction
+# Cached pages live in persistent storage and reference the previous image's asset hashes.
+runuser -u www-data -- php artisan statamic:static:clear --no-interaction
 
 exec "$@"

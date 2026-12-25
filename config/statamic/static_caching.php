@@ -30,7 +30,8 @@ return [
 
         'half' => [
             'driver' => 'application',
-            'expiry' => null,
+            // Bounds staleness from time-based output, such as the footer year.
+            'expiry' => (int) env('STATAMIC_STATIC_CACHING_EXPIRY', 60),
         ],
 
         'full' => [
@@ -62,7 +63,7 @@ return [
 
         'urls' => [
             '/applications*',
-            //
+            '/cv*', // Output depends on the visitor's CV and application grants.
         ],
 
     ],
@@ -84,9 +85,8 @@ return [
 
         'class' => null,
 
-        'rules' => [
-            //
-        ],
+        // Shared data (globals, navigation, listings) appears on most pages, so flush everything.
+        'rules' => 'all',
 
     ],
 

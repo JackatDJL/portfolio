@@ -86,7 +86,7 @@ The Compose file also sets `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`, `L
 
 `APP_KEY` is required for Laravel encryption, encrypted CV capability records, and Statamic's encrypted 2FA values. If existing protected CV fields were encrypted under an earlier key, deploy with that exact key. Do not rotate it casually: a different key makes existing encrypted private values and saved 2FA state unreadable. Keep one protected backup copy of the key outside this repository and Dokploy's container filesystem.
 
-At startup, the image creates the SQLite file if absent, caches config from Dokploy's runtime environment, runs Laravel migrations, and refreshes the Statamic Stache. The entire `storage` tree and `users` directory are host-persistent, so session cookies, CV access rows, WebAuthn credentials, 2FA state, Stache files, and Laravel runtime files survive image replacement. No portfolio data is placed in Dokploy's internal PostgreSQL database.
+At startup, the image creates the SQLite file if absent, caches config from Dokploy's runtime environment, runs Laravel migrations, refreshes the Statamic Stache, and clears cached pages. Anonymous pages use Statamic's half-measure static cache for up to 60 minutes (`STATAMIC_STATIC_CACHING_EXPIRY`); any Control Panel save or integrated content sync flushes it. `/cv*` and `/applications*` are never cached. Set `STATAMIC_STATIC_CACHING_STRATEGY` to `null` to turn it off. The entire `storage` tree and `users` directory are host-persistent, so session cookies, CV access rows, WebAuthn credentials, 2FA state, Stache files, and Laravel runtime files survive image replacement. No portfolio data is placed in Dokploy's internal PostgreSQL database.
 
 ## Routing `jack.djl.foundation`
 
