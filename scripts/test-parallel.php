@@ -111,8 +111,9 @@ while ($jobs !== [] || $running !== []) {
             PHP_BINARY, 'vendor/bin/phpunit', '--no-progress', '--colors=never', '--log-junit', $job['junit'],
             '--filter', '/::('.implode('|', $job['methods']).')( with data set .*)?$/', $job['file'],
         ], $temporary.'/'.$worker, null, null, 900);
-        $job['process']->start();
+        // Registered before it starts, so that an interrupt cannot miss it.
         $running[$worker] = $job;
+        $job['process']->start();
     }
     foreach ($running as $worker => $job) {
         $job['process']->checkTimeout();
