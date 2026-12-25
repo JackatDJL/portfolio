@@ -54,6 +54,10 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
+        "test:parallel": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php scripts/test-parallel.php"
+        ],
         "pre-update-cmd": [
             "Statamic\\Console\\Composer\\Scripts::preUpdateCmd"
         ],
