@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Statamic\Events\GlobalVariablesSaved;
 use Statamic\Facades\GlobalSet;
@@ -12,20 +15,20 @@ class StaticPageCacheTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function createApplication(): Application
     {
-        // The cacher is resolved while the application boots.
-        putenv('STATAMIC_STATIC_CACHING_STRATEGY=half');
-        $_ENV['STATAMIC_STATIC_CACHING_STRATEGY'] = $_SERVER['STATAMIC_STATIC_CACHING_STRATEGY'] = 'half';
-        parent::setUp();
-        StaticCache::flush();
+        $app = require __DIR__.'/../../bootstrap/app.php';
+        // Set before providers boot; .env may already have pinned the strategy for this process.
+        $app->afterBootstrapping(LoadConfiguration::class, fn ($app) => $app['config']->set('statamic.static_caching.strategy', 'half'));
+        $app->make(Kernel::class)->bootstrap();
+
+        return $app;
     }
 
-    protected function tearDown(): void
+    protected function setUp(): void
     {
-        putenv('STATAMIC_STATIC_CACHING_STRATEGY');
-        unset($_ENV['STATAMIC_STATIC_CACHING_STRATEGY'], $_SERVER['STATAMIC_STATIC_CACHING_STRATEGY']);
-        parent::tearDown();
+        parent::setUp();
+        StaticCache::flush();
     }
 
     public function test_anonymous_pages_are_cached_with_a_fresh_csrf_token(): void
