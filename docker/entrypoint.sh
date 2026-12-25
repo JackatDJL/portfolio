@@ -51,6 +51,8 @@ runuser -u www-data -- php artisan config:cache --no-interaction
 runuser -u www-data -- php artisan migrate --force --no-interaction
 runuser -u www-data -- php artisan statamic:stache:refresh --no-interaction
 # Cached pages live in persistent storage and reference the previous image's asset hashes.
-runuser -u www-data -- php artisan statamic:static:clear --no-interaction
+# The command fails when static caching is turned off; that must not stop startup.
+runuser -u www-data -- php artisan statamic:static:clear --no-interaction \
+    || echo "Static page cache was not cleared." >&2
 
 exec "$@"
