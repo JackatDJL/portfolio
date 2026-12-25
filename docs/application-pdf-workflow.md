@@ -58,7 +58,7 @@ Docker installs the Python environment and German TeX support. Existing installa
 ```sh
 uv venv /tmp/portfolio-pdf-venv
 uv pip install --python /tmp/portfolio-pdf-venv/bin/python -r requirements-pdf.txt
-APPLICATION_PDF_PYTHON=/tmp/portfolio-pdf-venv/bin/python STATAMIC_PRO_ENABLED=true php artisan test --compact
+APPLICATION_PDF_PYTHON=/tmp/portfolio-pdf-venv/bin/python php artisan test --compact
 ```
 
 Keep the existing LuaLaTeX packages/fonts and add German Babel/hyphenation, such as `texlive-lang-german`. Poppler is needed for tests/evidence, not production composition.
