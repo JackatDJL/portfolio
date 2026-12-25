@@ -17,6 +17,9 @@ class CvPdfRenderer
 {
     private const CACHE_MAX_AGE = 2592000;
 
+    /** Matches the lifetime of the temporary CV grant embedded in the PDF. */
+    private const APPLICATION_CACHE_MAX_AGE = 900;
+
     /** @var array<string, string> */
     private static array $engineVersions = [];
 
@@ -97,12 +100,71 @@ class CvPdfRenderer
                 : null;
             $cv = $this->viewModel->forApplication($application, $signature);
 
-            return $this->compile(view('latex.cv', compact('cv'))->render(), operation: 'application_cv');
+            return app(PdfCompilerControl::class)->withCacheReadLock(
+                fn (): string => $this->cachedApplicationPdf($application, $cv),
+            );
         } finally {
             foreach (glob($work.'/*') ?: [] as $file) {
                 @unlink($file);
             }
             @rmdir($work);
+        }
+    }
+
+    /** Returns a disposable copy; callers delete the file after sending it. */
+    private function cachedApplicationPdf(Entry $application, array $cv): string
+    {
+        $tex = view('latex.cv', compact('cv'))->render();
+        $stableTex = $tex;
+        $stableCv = $cv;
+        if (is_string($cv['signature_image'] ?? null)) {
+            // The work path is random; signature_digest covers the image bytes.
+            $stableTex = str_replace($cv['signature_image'], '__PRIVATE_HANDWRITTEN_SIGNATURE__', $tex);
+            $stableCv['signature_image'] = null;
+        }
+        // The source includes the temporary grant, so a rotated grant always misses.
+        $key = hash_hmac('sha256', $this->publicCacheKey($stableCv, $stableTex), (string) config('app.key'));
+
+        $directory = config('applications.cache_path').'/'.hash('sha256', (string) $application->id()).'/cv';
+        $this->ensurePrivateDirectory(dirname($directory));
+        $this->ensurePrivateDirectory($directory);
+        $cached = $directory.'/'.$key.'.pdf';
+        $lock = fopen($directory.'/cv.lock', 'c');
+        if ($lock === false) {
+            throw new RuntimeException('Could not open the application CV cache lock.');
+        }
+        chmod($directory.'/cv.lock', 0600);
+
+        try {
+            if (! flock($lock, LOCK_EX)) {
+                throw new RuntimeException('Could not acquire the application CV cache lock.');
+            }
+            foreach (glob($directory.'/*.pdf') ?: [] as $pdf) {
+                if ((filemtime($pdf) ?: 0) <= time() - self::APPLICATION_CACHE_MAX_AGE) {
+                    @unlink($pdf);
+                }
+            }
+            if (! $this->isPdf($cached)) {
+                $compiled = $this->compile($tex, operation: 'application_cv');
+                if (! rename($compiled, $cached)) {
+                    @unlink($compiled);
+                    throw new RuntimeException('Could not publish the application CV cache file.');
+                }
+            }
+
+            $output = config('cv.private_pdf_root', storage_path('app/private')).'/cv-pdf';
+            $this->ensurePrivateDirectory($output);
+            $copy = $output.'/'.bin2hex(random_bytes(16)).'.pdf';
+            if (! copy($cached, $copy)) {
+                @unlink($copy);
+                throw new RuntimeException('Could not copy the cached application CV.');
+            }
+            chmod($copy, 0600);
+
+            return $copy;
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
         }
     }
 
