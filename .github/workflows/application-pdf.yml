@@ -58,8 +58,14 @@ jobs:
           python-version: '3.12'
       - name: Install PDF tooling
         run: |
+          # Package triggers build every TeX format, which takes longer than the download.
+          # Skip that during installation and build only the one these tests use.
+          printf '#!/bin/sh\nexit 0\n' | sudo install -m 0755 /dev/stdin /usr/local/bin/fmtutil-sys
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-extra texlive-lang-german texlive-pictures texlive-fonts-recommended poppler-utils
+          sudo rm /usr/local/bin/fmtutil-sys
+          sudo fmtutil-sys --byfmt lualatex >/dev/null
+          kpsewhich -engine=luahbtex lualatex.fmt
           python -m pip install -r requirements-pdf.txt
       - uses: oven-sh/setup-bun@v2
         with:
