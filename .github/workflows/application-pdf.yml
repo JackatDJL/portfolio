@@ -35,6 +35,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push makes the previous result obsolete; stop paying for it.
+concurrency:
+  group: application-pdf-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   pdf:
     strategy:
