@@ -59,8 +59,15 @@ jobs:
           python-version: '3.12'
       - name: Install PDF tooling
         run: |
+          # Package triggers build every TeX format, which takes longer than the download.
+          # Skip that during installation and build only the one these tests use.
+          # apt gives package scripts its own PATH, so the no-op has to be added there.
+          mkdir "$RUNNER_TEMP/skip-tex-formats"
+          printf '#!/bin/sh\nexit 0\n' | install -m 0755 /dev/stdin "$RUNNER_TEMP/skip-tex-formats/fmtutil"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-extra texlive-lang-german texlive-pictures texlive-fonts-recommended poppler-utils
+          sudo apt-get install -y --no-install-recommends -o DPkg::Path="$RUNNER_TEMP/skip-tex-formats:/usr/sbin:/usr/bin:/sbin:/bin" texlive-luatex texlive-latex-extra texlive-lang-german texlive-pictures texlive-fonts-recommended poppler-utils
+          sudo fmtutil-sys --byfmt lualatex >/dev/null
+          kpsewhich -engine=luahbtex lualatex.fmt
           python -m pip install -r requirements-pdf.txt
       - uses: oven-sh/setup-bun@v2
         with:
