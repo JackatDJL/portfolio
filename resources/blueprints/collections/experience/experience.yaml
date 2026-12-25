@@ -8,7 +8,7 @@ tabs:
           -
             handle: title
             field:
-              type: text
+              type: translated_text
               required: true
               display: Rolle
               validate:
@@ -23,7 +23,7 @@ tabs:
           -
             handle: summary
             field:
-              type: textarea
+              type: translated_textarea
               display: Zusammenfassung
           -
             handle: profile_only
@@ -49,7 +49,7 @@ tabs:
           -
             handle: period_label
             field:
-              type: text
+              type: translated_text
               display: Abweichende Zeitangabe
               instructions: 'Für ungefähre Zeiträume oder Schuljahre. Ersetzt die Datumsanzeige, ohne ein genaues Datum zu erfinden.'
           -
@@ -74,7 +74,7 @@ tabs:
           -
             handle: links
             field:
-              type: grid
+              type: translated_grid
               display: Öffentliche Quellen und Links
               fields:
                 - handle: label

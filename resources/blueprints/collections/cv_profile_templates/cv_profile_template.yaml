@@ -6,6 +6,11 @@ tabs:
       -
         display: Über mich
         fields:
+          - handle: output_language
+            field:
+              type: cv_output_language
+              display: Ausgabesprache
+              default: de
           - handle: about
             field:
               type: bard
@@ -35,9 +40,7 @@ tabs:
                     width: 67
                     fields:
                       - handle: label
-                        field: { type: text, display: Bezeichnung, validate: [required], width: 50 }
-                      - handle: context
-                        field: { type: text, display: 'Niveau oder Kontext (optional)', width: 50 }
+                        field: { type: text, display: Bezeichnung, validate: [required], width: 100 }
       -
         display: Soft Skills
         fields:

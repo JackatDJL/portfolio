@@ -9,7 +9,7 @@ tabs:
           -
             handle: title
             field:
-              type: text
+              type: translated_text
               required: true
               validate:
                 - required
@@ -18,12 +18,12 @@ tabs:
             handle: summary
             field:
               placeholder: 'Dieses Projekt ist ein x, weil x war ein Problem. X wollte ich so lösen...'
-              type: textarea
+              type: translated_textarea
               display: Zusammenfassung
           -
             handle: internship_summary
             field:
-              type: textarea
+              type: translated_textarea
               display: Kurzbeschreibung für Praktikums-CVs
   sidebar:
     display: Sidebar

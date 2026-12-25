@@ -8,7 +8,7 @@ tabs:
           -
             handle: title
             field:
-              type: text
+              type: translated_text
               required: true
               validate:
                 - required
@@ -16,7 +16,7 @@ tabs:
           -
             handle: abstract
             field:
-              type: textarea
+              type: translated_textarea
               display: Abstract
               instructions: Zusammenfassung
   sidebar:

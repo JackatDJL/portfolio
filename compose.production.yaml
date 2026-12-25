@@ -33,6 +33,8 @@ services:
       CONTENT_SYNC_SSH_KEY: /run/secrets/portfolio_content_sync_deploy_key
       CONTENT_SYNC_KNOWN_HOSTS: /run/configs/portfolio_github_known_hosts
       CV_LUALATEX_BINARY: lualatex
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_TRANSLATION_MODELS: ${OPENROUTER_TRANSLATION_MODELS:-}
       STATAMIC_STACHE_WATCHER: auto
       STATAMIC_TWO_FACTOR_ENABLED: "true"
       STATAMIC_PRO_ENABLED: "false"

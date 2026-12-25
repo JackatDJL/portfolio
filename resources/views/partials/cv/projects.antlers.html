@@ -1,3 +1,3 @@
-{{ if cv_resolved:sections:projects:display }}<section class="cv-section cv-section--projects" aria-labelledby="cv-projects-title"><div class="cv-section__heading"><h2 id="cv-projects-title">Projekte</h2></div><div class="cv-records">
+{{ if cv_resolved:sections:projects:display }}<section class="cv-section cv-section--projects" aria-labelledby="cv-projects-title"><div class="cv-section__heading"><h2 id="cv-projects-title">{{ trans:cv.projects }}</h2></div><div class="cv-records">
     {{ cv_resolved:sections:projects:display }}{{ partial:cv/reference }}{{ /cv_resolved:sections:projects:display }}
 </div></section>{{ /if }}

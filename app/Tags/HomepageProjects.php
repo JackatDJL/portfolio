@@ -2,6 +2,7 @@
 
 namespace App\Tags;
 
+use App\Support\I18n\PublishedTranslations;
 use Statamic\Facades\Entry;
 use Statamic\Tags\Tags;
 
@@ -11,7 +12,7 @@ class HomepageProjects extends Tags
     {
         $limit = max(1, min(3, $this->params->int('limit', 3)));
 
-        return Entry::query()
+        $projects = Entry::query()
             ->where('collection', 'projects')
             ->get()
             ->filter(fn ($entry) => $entry->published() && $entry->value('project_status') !== 'confidential')
@@ -29,7 +30,20 @@ class HomepageProjects extends Tags
                 );
 
                 return ($date($right) <=> $date($left)) ?: strcmp($left->id(), $right->id());
-            })
-            ->take($limit);
+            });
+        if (request()->routeIs('portfolio.localized-index')) {
+            $locale = app()->getLocale();
+            $translations = app(PublishedTranslations::class);
+            $projects = $projects->map(function ($entry) use ($locale, $translations) {
+                $localized = $translations->entry($entry, $locale);
+                if ($localized) {
+                    $localized->setSupplement('portfolio_entry_url', '/'.$locale.$entry->uri());
+                }
+
+                return $localized;
+            })->filter()->values();
+        }
+
+        return $projects->take($limit);
     }
 }

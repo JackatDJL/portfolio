@@ -54,7 +54,7 @@ tabs:
           -
             handle: short_bio
             field:
-              type: textarea
+              type: translated_textarea
               display: 'Kurze Beschreibung'
               validate:
                 - required
@@ -64,7 +64,7 @@ tabs:
           -
             handle: content_license_name
             field:
-              type: text
+              type: translated_text
               display: Lizenzname
               instructions: 'Zentrale Lizenz für eigene Texte und Bilder. Abweichende Einzelangaben haben Vorrang.'
           -
@@ -97,7 +97,7 @@ tabs:
           -
             handle: social_links
             field:
-              type: grid
+              type: translated_grid
               display: 'Weitere öffentliche Plattformen'
               instructions: 'Diese Links erscheinen auf der Website, im Lebenslauf und in der PDF. Matrix-Profile und öffentliche Räume können als matrix.to-Links eingetragen werden.'
               add_row: Plattform hinzufügen

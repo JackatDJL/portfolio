@@ -95,6 +95,45 @@ class PortfolioContentSyncTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->candidate);
     }
 
+    public function test_approved_translation_snapshot_round_trips_through_the_content_sync_branch(): void
+    {
+        $path = 'content/translations/global--now.ja.json';
+        $fields = ['homepage_button_label' => [
+            'source' => hash('sha256', json_encode('Aktuell', JSON_THROW_ON_ERROR)),
+            'translations' => ['text' => '現在'],
+        ]];
+        mkdir(dirname($this->production.'/'.$path), 0770, true);
+        file_put_contents($this->production.'/'.$path, json_encode(['fields' => $fields], JSON_THROW_ON_ERROR));
+
+        $result = app(PortfolioContentSync::class)->run();
+
+        $this->assertTrue($result['local_changes_committed']);
+        $this->assertTrue($result['content_branch_pushed']);
+        $this->assertStringContainsString($path, $this->git($this->production, ['diff', '--name-only', 'HEAD^', 'HEAD']));
+        $checkout = $this->fixtureRoot.'/redeployed';
+        $this->git($this->fixtureRoot, ['clone', '--branch', 'content-sync', $this->remote, $checkout]);
+        $this->assertSame($fields, \App\Support\I18n\TranslationSnapshot::decode(file_get_contents($checkout.'/'.$path)));
+    }
+
+    public function test_conflict_free_sync_rejects_an_invalid_remote_translation_snapshot(): void
+    {
+        $path = 'content/translations/global--now.ja.json';
+        $this->git($this->seed, ['switch', 'main']);
+        mkdir(dirname($this->seed.'/'.$path), 0770, true);
+        file_put_contents($this->seed.'/'.$path, '{"draft":"fixture"}');
+        $this->git($this->seed, ['add', '--', $path]);
+        $this->git($this->seed, ['commit', '-m', 'invalid translation snapshot']);
+        $this->git($this->seed, ['push', 'origin', 'main']);
+
+        try {
+            app(PortfolioContentSync::class)->run();
+            $this->fail('Invalid snapshot must stop integration.');
+        } catch (ContentSyncFailure $failure) {
+            $this->assertStringContainsString('translation snapshot is invalid', $failure->getMessage());
+            $this->assertFileDoesNotExist($this->production.'/'.$path);
+        }
+    }
+
     public function test_a_valid_existing_candidate_worktree_is_resumed_and_removed_after_integration(): void
     {
         $this->git($this->seed, ['switch', 'main']);

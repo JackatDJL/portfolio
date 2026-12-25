@@ -1,4 +1,4 @@
-<article class="cv-document" aria-label="Lebenslauf von {{ cv_resolved:public_identity:name }}"{{ if accent_color }} style="--cv-accent: {{ accent_color }}"{{ /if }}>
+<article class="cv-document" aria-label="{{ trans:cv.title }} · {{ cv_resolved:public_identity:name }}"{{ if accent_color }} style="--cv-accent: {{ accent_color }}"{{ /if }}>
     <header class="cv-document__header">
         <svg class="cv-header-geometry" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0H100V38L70 72 38 49 0 64Z" /><path d="M100 38V100H56L70 72Z" /></svg>
         <div class="cv-document__identity">
@@ -9,19 +9,19 @@
         {{ if cv_resolved:public_identity:profile_image }}<div class="cv-portrait">{{ partial:media/image :asset="cv_resolved:public_identity:profile_image" mode="content" figure_class="cv-portrait__figure" image_class="cv-portrait__image" width="480" sizes="(max-width: 47.99rem) 6.7rem, 10.5rem" loading="eager" fetchpriority="high" }}</div>{{ /if }}
     </header>
     {{ if cv_resolved:interactive_timeline && cv_resolved:sections:milestones:display }}
-    <section class="cv-explore" aria-label="Interaktiver Zeitstrahl" data-cv-explore data-start-year="{{ cv_resolved:timeline_start_year }}">
+    <section class="cv-explore" aria-label="{{ trans:cv.timeline }}" data-cv-explore data-start-year="{{ cv_resolved:timeline_start_year }}">
         <div class="cv-explore__teaser">
             <button class="btn btn-secondary cv-explore__reveal" type="button" aria-expanded="false" aria-controls="cv-explore-content" data-cv-explore-open>
                 <span class="cv-explore__preview-wave" aria-hidden="true" data-cv-explore-preview-wave></span>
-                <span class="cv-explore__preview-label">Interaktiven Zeitstrahl öffnen{{ partial:components/open-file size="sm" }}</span>
+                <span class="cv-explore__preview-label">{{ trans:cv.timeline_open }}{{ partial:components/open-file size="sm" }}</span>
             </button>
         </div>
-        <div class="cv-explore__content" id="cv-explore-content" role="region" aria-label="Interaktiver Zeitstrahl" hidden data-cv-explore-content>
+        <div class="cv-explore__content" id="cv-explore-content" role="region" aria-label="{{ trans:cv.timeline }}" hidden data-cv-explore-content>
             <div class="cv-timeline" data-cv-timeline>
-                <button class="cv-explore__close" type="button" aria-label="Zeitstrahl schließen" data-cv-explore-close>{{ partial:components/close-icon }}</button>
+                <button class="cv-explore__close" type="button" aria-label="{{ trans:cv.timeline_close }}" data-cv-explore-close>{{ partial:components/close-icon }}</button>
                 <div class="cv-timeline__extent" aria-hidden="true"><span data-cv-timeline-start></span><span data-cv-timeline-today></span></div>
                 <div class="cv-timeline__ruler" aria-hidden="true" data-cv-timeline-years></div>
-                <div class="cv-timeline__stage" data-cv-timeline-stage role="slider" aria-label="Zeitstrahl: Meilenstein auswählen" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-valuetext="" aria-controls="cv-active-milestone" tabindex="0">
+                <div class="cv-timeline__stage" data-cv-timeline-stage role="slider" aria-label="{{ trans:cv.milestone_select }}" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-valuetext="" aria-controls="cv-active-milestone" tabindex="0">
                     <div class="cv-timeline__waveform" data-cv-timeline-track>
                         <div class="cv-timeline__bars" data-cv-timeline-bars aria-hidden="true"></div>
                         <span class="cv-timeline__needle" aria-hidden="true" data-cv-timeline-needle><em></em></span>
@@ -37,42 +37,42 @@
     </section>
     {{ /if }}
     <div class="cv-document__body">
-        <aside class="cv-support" aria-label="Persönliche Angaben" data-cv-private-panel data-cv-private-endpoint="/cv/private-data">
+        <aside class="cv-support" aria-label="{{ trans:cv.personal_details }}" data-cv-private-panel data-cv-private-endpoint="/cv/private-data">
             <section class="cv-support__section" aria-labelledby="cv-contact-title">
-                <h2 id="cv-contact-title">Kontakt</h2>
+                <h2 id="cv-contact-title">{{ trans:cv.contact }}</h2>
                 <address class="cv-contact">
-                    {{ if cv_resolved:public_identity:email }}<p><span class="cv-contact__label">Öffentliche E-Mail</span><a class="semantic-link" href="mailto:{{ cv_resolved:public_identity:email }}">{{ cv_resolved:public_identity:email }}</a></p>{{ /if }}
-                    <p><span class="cv-contact__label">Private E-Mail</span><span data-cv-private="email">{{ partial:cv/mask width="long" }}</span></p>
-                    <p><span class="cv-contact__label">Telefon</span><span data-cv-private="phone">{{ partial:cv/mask width="medium" }}</span></p>
-                    <p><span class="cv-contact__label">Anschrift</span><span data-cv-private="address">{{ partial:cv/mask width="long" lines="2" }}</span></p>
-                    {{ if cv_resolved:public_identity:location }}<p><span class="cv-contact__label">Standort</span>{{ cv_resolved:public_identity:location }}</p>{{ /if }}
+                    {{ if cv_resolved:public_identity:email }}<p><span class="cv-contact__label">{{ trans:cv.public_email }}</span><a class="semantic-link" href="mailto:{{ cv_resolved:public_identity:email }}">{{ cv_resolved:public_identity:email }}</a></p>{{ /if }}
+                    <p><span class="cv-contact__label">{{ trans:cv.private_email }}</span><span data-cv-private="email">{{ partial:cv/mask width="long" }}</span></p>
+                    <p><span class="cv-contact__label">{{ trans:cv.phone }}</span><span data-cv-private="phone">{{ partial:cv/mask width="medium" }}</span></p>
+                    <p><span class="cv-contact__label">{{ trans:cv.address }}</span><span data-cv-private="address">{{ partial:cv/mask width="long" lines="2" }}</span></p>
+                    {{ if cv_resolved:public_identity:location }}<p><span class="cv-contact__label">{{ trans:cv.location }}</span>{{ cv_resolved:public_identity:location }}</p>{{ /if }}
                 </address>
             </section>
             {{ if cv_resolved:sections:about:display && !cv_resolved:internship_mode }}
             <section class="cv-support__section cv-support__about" aria-labelledby="cv-about-title">
-                <h2 id="cv-about-title">Über mich</h2>
+                <h2 id="cv-about-title">{{ trans:cv.about }}</h2>
                 <div class="prose-site cv-about">{{ cv_resolved:sections:about:display }}</div>
             </section>
             {{ /if }}
             {{ if cv_resolved:sections:knowledge:display }}
             <section class="cv-support__section cv-support__knowledge" aria-labelledby="cv-knowledge-title">
-                <h2 id="cv-knowledge-title">Kenntnisse</h2>
+                <h2 id="cv-knowledge-title">{{ trans:cv.knowledge }}</h2>
                 <div class="cv-knowledge-groups">
                     {{ cv_resolved:sections:knowledge:display }}
-                    <div class="cv-knowledge-group"><h3>{{ category }}</h3><ul>{{ items }}<li><span>{{ label }}</span>{{ if context }}<small>{{ context }}</small>{{ /if }}</li>{{ /items }}</ul></div>
+                    <div class="cv-knowledge-group"><h3>{{ category }}</h3><ul>{{ items }}<li><span>{{ label }}</span></li>{{ /items }}</ul></div>
                     {{ /cv_resolved:sections:knowledge:display }}
                 </div>
             </section>
             {{ /if }}
             {{ if cv_resolved:sections:soft_skills:display }}
             <section class="cv-support__section cv-support__soft-skills" aria-labelledby="cv-soft-skills-title">
-                <h2 id="cv-soft-skills-title">Soft Skills</h2>
+                <h2 id="cv-soft-skills-title">{{ trans:cv.soft_skills }}</h2>
                 <ul>{{ cv_resolved:sections:soft_skills:display }}<li><strong>{{ label }}</strong>{{ if context }}<small>{{ context }}</small>{{ /if }}</li>{{ /cv_resolved:sections:soft_skills:display }}</ul>
             </section>
             {{ /if }}
             <section class="cv-support__section" aria-labelledby="cv-online-title">
-                <h2 id="cv-online-title">Online</h2>
-                <nav class="cv-contact__links" aria-label="Profile">
+                <h2 id="cv-online-title">{{ trans:cv.online }}</h2>
+                <nav class="cv-contact__links" aria-label="{{ trans:cv.profiles }}">
                     {{ if cv_resolved:public_identity:website }}{{ partial:components/outlink :href="cv_resolved:public_identity:website" label="Website" classes="related-reference--text" }}{{ /if }}
                     {{ if cv_resolved:public_identity:github_url }}{{ partial:components/outlink :href="cv_resolved:public_identity:github_url" label="GitHub" classes="related-reference--text" }}{{ /if }}
                     {{ if cv_resolved:public_identity:codeberg_url }}{{ partial:components/outlink :href="cv_resolved:public_identity:codeberg_url" label="Codeberg" classes="related-reference--text" }}{{ /if }}
@@ -85,14 +85,14 @@
             <div class="cv-profile-intro cv-about">{{ cv_resolved:sections:about:display }}</div>
             {{ /if }}
             <section class="cv-section cv-section--timeline" aria-labelledby="cv-experience-title">
-                <div class="cv-section__heading"><h2 id="cv-experience-title">Erfahrung</h2></div>
+                <div class="cv-section__heading"><h2 id="cv-experience-title">{{ trans:cv.experience }}</h2></div>
                 <div class="cv-records cv-records--thread" data-cv-thread>
                     {{ cv_resolved:additional_experience }}{{ partial:cv/experience }}{{ /cv_resolved:additional_experience }}
                     {{ cv_resolved:experience }}{{ partial:cv/experience }}{{ /cv_resolved:experience }}
                 </div>
             </section>
             <section class="cv-section cv-section--timeline" aria-labelledby="cv-education-title">
-                <div class="cv-section__heading"><h2 id="cv-education-title">Bildung</h2></div>
+                <div class="cv-section__heading"><h2 id="cv-education-title">{{ trans:cv.education }}</h2></div>
                 <div class="cv-records cv-records--thread" data-cv-thread>
                     {{ if cv_resolved:selected_education !== null }}
                         {{ cv_resolved:selected_education }}{{ partial:cv/education }}{{ /cv_resolved:selected_education }}
@@ -102,11 +102,11 @@
                 </div>
             </section>
             {{ partial:cv/projects }}
-            {{ if cv_resolved:sections:publications:display }}<section class="cv-section" aria-labelledby="cv-publications-title"><div class="cv-section__heading"><h2 id="cv-publications-title">Veröffentlichungen</h2></div><div class="cv-records">
+            {{ if cv_resolved:sections:publications:display }}<section class="cv-section" aria-labelledby="cv-publications-title"><div class="cv-section__heading"><h2 id="cv-publications-title">{{ trans:cv.publications }}</h2></div><div class="cv-records">
                 {{ cv_resolved:sections:publications:display }}{{ partial:cv/reference }}{{ /cv_resolved:sections:publications:display }}
             </div></section>{{ /if }}
     {{ if cv_signature_security_pattern || cv_private_signature_enabled }}
-    <section class="cv-document__signature" data-cv-private-signature data-enabled="{{ if cv_private_signature_enabled }}true{{ else }}false{{ /if }}" data-endpoint="/cv/private-signature"{{ if !cv_signature_security_pattern }} hidden{{ /if }} aria-label="Unterschriftsbereich">
+    <section class="cv-document__signature" data-cv-private-signature data-enabled="{{ if cv_private_signature_enabled }}true{{ else }}false{{ /if }}" data-endpoint="/cv/private-signature"{{ if !cv_signature_security_pattern }} hidden{{ /if }} aria-label="{{ trans:cv.signature }}">
         {{ if cv_signature_security_pattern }}
         <div class="cv-document__signature-pattern" data-cv-security-pattern>
             <p class="cv-signature-date">{{ cv_signature_place }}{{ if cv_signature_place && cv_signature_date }}, {{ /if }}{{ cv_signature_date }}</p>
@@ -128,6 +128,6 @@
         </div>
     </div>
     {{ if cv:print_place || cv:print_date }}
-        <footer class="cv-document__print-footer" aria-label="Ort und Datum"><p>{{ cv:print_place }}{{ if cv:print_place && cv:print_date }}, {{ /if }}{{ cv:print_date }}</p></footer>
+        <footer class="cv-document__print-footer" aria-label="{{ trans:cv.place_date }}"><p>{{ cv:print_place }}{{ if cv:print_place && cv:print_date }}, {{ /if }}{{ cv:print_date }}</p></footer>
     {{ /if }}
 </article>

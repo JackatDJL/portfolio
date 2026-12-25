@@ -15,6 +15,7 @@ tabs:
               container: assets
               remove_empty_nodes: false
               type: bard
+              portfolio_i18n: true
               display: Einordnung
               validate:
                 - required
@@ -47,13 +48,14 @@ tabs:
           - handle: homepage_summary
             field:
               type: bard
+              portfolio_i18n: true
               display: Zusammenfassung
               instructions: 'Ein bis drei kurze Absätze für die Homepage.'
               buttons: [bold, italic, anchor]
               remove_empty_nodes: true
           - handle: homepage_links
             field:
-              type: grid
+              type: translated_grid
               display: Links
               max_rows: 3
               fields:
@@ -70,7 +72,7 @@ tabs:
                     validate: [required]
           - handle: homepage_button_label
             field:
-              type: text
+              type: translated_text
               display: Button-Beschriftung
           - handle: homepage_button_link
             field:

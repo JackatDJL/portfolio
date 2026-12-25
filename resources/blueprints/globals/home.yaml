@@ -23,6 +23,7 @@ tabs:
               container: assets
               remove_empty_nodes: false
               type: bard
+              portfolio_i18n: true
               display: Einleitung
               validate:
                 - required

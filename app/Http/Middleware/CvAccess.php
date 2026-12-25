@@ -7,9 +7,15 @@ use Illuminate\Http\Request;
 
 final class CvAccess
 {
+    public static function applies(Request $request): bool
+    {
+        return $request->is('cv', 'cv/*', 'en/cv', 'en/cv/*', 'ja/cv', 'ja/cv/*')
+            || $request->query->has('cv_return');
+    }
+
     public function handle(Request $request, Closure $next)
     {
-        if (! $request->is('cv', 'cv/*') && ! $request->query->has('cv_return')) {
+        if (! self::applies($request)) {
             return $next($request);
         }
         $path = '/'.trim($request->path(), '/');

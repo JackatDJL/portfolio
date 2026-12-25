@@ -6,13 +6,13 @@ tabs:
       -
         fields:
           - handle: title
-            field: { type: text, display: Titel, validate: [required] }
+            field: { type: translated_text, display: Titel, validate: [required] }
           - handle: chronology
             field: { type: text, display: Chronologie, instructions: "Belegtes Jahr oder Jahr-Monat, keine erfundenen Tagesdaten." }
           - handle: chronology_end
             field: { type: text, display: Ende der Chronologie, instructions: "Optionales belegtes Enddatum für Zeiträume, als Jahr, Jahr-Monat oder Jahr-Monat-Tag." }
           - handle: date_label
-            field: { type: text, display: Zeitraum, validate: [required], width: 40 }
+            field: { type: translated_text, display: Zeitraum, validate: [required], width: 40 }
           - handle: category
             field:
               type: select
@@ -28,9 +28,9 @@ tabs:
           - handle: featured
             field: { type: toggle, display: Hervorgehoben, width: 30 }
           - handle: summary
-            field: { type: textarea, display: Zusammenfassung, validate: [required] }
+            field: { type: translated_textarea, display: Zusammenfassung, validate: [required] }
           - handle: body
-            field: { type: bard, display: Inhalt, buttons: [bold, italic, removeformat, anchor, unorderedlist, orderedlist], sets: {} }
+            field: { type: bard, portfolio_i18n: true, display: Inhalt, buttons: [bold, italic, removeformat, anchor, unorderedlist, orderedlist], sets: {} }
           - handle: organisation
             field: { type: text, display: Organisation }
           - handle: related_projects
@@ -41,7 +41,7 @@ tabs:
             field: { type: entries, collections: [education], display: Bildung }
           - handle: links
             field:
-              type: grid
+              type: translated_grid
               display: Links
               fields:
                 - handle: label

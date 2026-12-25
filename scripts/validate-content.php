@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\ContentSyncConflictDocument;
+use App\Support\I18n\TranslationSnapshot;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -198,6 +199,13 @@ if ($validationRoot !== null) {
         $contents = @file_get_contents($path);
         if (! is_string($contents)) {
             $report['candidate_file_errors'][$relativePath] = ['The staged candidate file could not be checked for unresolved conflict markers'];
+
+            continue;
+        }
+        if (str_starts_with($relativePath, 'content/translations/')
+            && (! preg_match('#^content/translations/(entry|global)--[a-z0-9_-]+\.[a-z]{2,3}\.json$#D', $relativePath)
+                || TranslationSnapshot::decode($contents) === null)) {
+            $report['candidate_file_errors'][$relativePath] = ['The translation snapshot is invalid'];
 
             continue;
         }

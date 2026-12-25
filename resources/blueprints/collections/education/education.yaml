@@ -8,7 +8,7 @@ tabs:
           -
             handle: title
             field:
-              type: text
+              type: translated_text
               required: true
               display: Einrichtung
               validate:
@@ -16,12 +16,12 @@ tabs:
           -
             handle: programme
             field:
-              type: text
+              type: translated_text
               display: Bildungsgang
           -
             handle: summary
             field:
-              type: textarea
+              type: translated_textarea
               display: Zusammenfassung
           -
             handle: topics

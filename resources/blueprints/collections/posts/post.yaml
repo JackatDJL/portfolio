@@ -9,7 +9,7 @@ tabs:
           -
             handle: title
             field:
-              type: text
+              type: translated_text
               required: true
               validate:
                 - required
@@ -17,7 +17,7 @@ tabs:
           -
             handle: summary
             field:
-              type: textarea
+              type: translated_textarea
               display: Zusammenfassung
   sidebar:
     display: Sidebar

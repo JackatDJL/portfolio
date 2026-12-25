@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Carbon;
+use App\Support\I18n\CvLocale;
 use Illuminate\Validation\ValidationException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -22,9 +22,9 @@ class CvPdfRenderer
 
     public function __construct(private readonly CvViewModel $viewModel) {}
 
-    public function render(?string $profileSlug = null, bool $authorized = false, ?string $capabilityToken = null): string
+    public function render(?string $profileSlug = null, bool $authorized = false, ?string $capabilityToken = null, ?string $locale = null): string
     {
-        $cv = $this->viewModel->make($profileSlug, $authorized, $capabilityToken);
+        $cv = $this->viewModel->make($profileSlug, $authorized, $capabilityToken, locale: $locale);
         if ($authorized) {
             return $this->renderAuthorized($cv);
         }
@@ -72,7 +72,7 @@ class CvPdfRenderer
                 : 'left';
             $cv['signed_by'] = (string) ($cv['name'] ?? '');
             $cv['signed_place'] = trim((string) ($cv['print']['place'] ?? '')) ?: trim((string) ($cv['location'] ?? ''));
-            $cv['signed_date'] = $date !== '' ? $date : Carbon::now()->locale('de')->translatedFormat('j. F Y');
+            $cv['signed_date'] = $date !== '' ? $date : CvLocale::date(null, $cv['language'] ?? 'de');
 
             return $this->compile(view('latex.cv', compact('cv'))->render(), operation: 'private_cv');
         } finally {

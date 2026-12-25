@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de" data-theme="light">
+<html lang="{{ portfolio_language ?? 'de' }}" data-theme="light">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token }}">
+        {{ unless portfolio_stateless }}<meta name="csrf-token" content="{{ csrf_token }}">{{ /unless }}
         {{ if segment_1 == "cv" || {cv_navigation:has_context} }}
         <meta name="referrer" content="no-referrer">
         <script>
@@ -48,6 +48,9 @@
         {{ /if }}
         <title>{{ cv_title | sanitize }}</title>
         {{ search_metadata | raw }}
+        {{ portfolio_locale:alternates }}
+            <link rel="alternate" hreflang="{{ code }}" href="{{ absolute_url }}">
+        {{ /portfolio_locale:alternates }}
         <script>
             try {
                 const theme = localStorage.getItem('jack-theme');
@@ -57,7 +60,7 @@
         {{ vite src="resources/js/site.js|resources/css/site.css" }}
     </head>
     <body class="antialiased">
-        <a class="skip-link btn btn-primary" href="#main">Zum Inhalt</a>
+        <a class="skip-link btn btn-primary" href="#main">{{ trans:portfolio.skip }}</a>
         <div class="site-shell">
             {{ partial:header }}
             <main id="main" class="site-main" tabindex="-1">

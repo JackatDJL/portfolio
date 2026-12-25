@@ -4,6 +4,7 @@ fields:
     handle: body
     field:
       type: bard
+      portfolio_i18n: true
       display: Inhalt
       buttons:
         - h2

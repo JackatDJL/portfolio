@@ -1,0 +1,15 @@
+tabs:
+  main:
+    display: Sprachen
+    sections:
+      -
+        instructions: Deutsch ist die Quellsprache.
+        fields:
+          -
+            handle: targets
+            field:
+              type: target_language
+              display: Zielsprachen
+              placeholder: Sprache hinzufügen
+              multiple: true
+              searchable: true
