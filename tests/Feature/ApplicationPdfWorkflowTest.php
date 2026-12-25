@@ -26,6 +26,7 @@ use Symfony\Component\Process\Process;
 use Tests\Support\ApplicationPdfFixture;
 use Tests\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('pdf')]
 class ApplicationPdfWorkflowTest extends TestCase
 {
     use RefreshDatabase;
