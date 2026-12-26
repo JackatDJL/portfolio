@@ -34,6 +34,7 @@ services:
       CONTENT_SYNC_KNOWN_HOSTS: /run/configs/portfolio_github_known_hosts
       CV_LUALATEX_BINARY: lualatex
       STATAMIC_STACHE_WATCHER: auto
+      STATAMIC_STATIC_CACHING_STRATEGY: half
       STATAMIC_TWO_FACTOR_ENABLED: "true"
       STATAMIC_PRO_ENABLED: "false"
       STATAMIC_GIT_ENABLED: "false"
