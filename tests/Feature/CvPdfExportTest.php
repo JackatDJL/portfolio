@@ -11,6 +11,7 @@ use Mockery;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('pdf')]
 class CvPdfExportTest extends TestCase
 {
     use RefreshDatabase;

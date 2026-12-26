@@ -46,6 +46,16 @@
             "bun install --ignore-scripts",
             "bun run build"
         ],
+        "test:fast": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test --exclude-group=pdf"
+        ],
+        "test:pdf": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test --group=pdf"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"

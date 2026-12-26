@@ -13,6 +13,7 @@ use Tests\Support\ApplicationPdfFixture;
 use Tests\Support\HandwrittenSignatureFixture;
 use Tests\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('pdf')]
 class PrivateCvSignatureTest extends TestCase
 {
     use RefreshDatabase;

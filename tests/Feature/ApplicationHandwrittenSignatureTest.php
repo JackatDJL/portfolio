@@ -17,6 +17,7 @@ use Tests\Support\ApplicationPdfFixture;
 use Tests\Support\HandwrittenSignatureFixture;
 use Tests\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('pdf')]
 class ApplicationHandwrittenSignatureTest extends TestCase
 {
     use RefreshDatabase;

@@ -47,6 +47,8 @@ Canonical PDFs live under `storage/app/private/application-pdf-cache`, with 0600
 
 A bounded per-application lock serializes publication. Complete, validated output is atomically renamed into place. Keep the work/cache paths on the same filesystem. Private job directories hold attachment/photo snapshots matching the fingerprint. Failures return a redacted 503 with the stage and a random error reference. For LuaLaTeX failures, the matching application log record also includes an allowlisted diagnostic category, numeric source line (when available) and 1-based compiler pass. Categories include `undefined_control_sequence`, `missing_file`, `font_error`, `image_error`, `runaway_argument`, `latex_error`, `tex_error` and `compiler_error`. These values help distinguish template/content errors from missing runtime resources without recording TeX source, private log lines, paths, compiler output or exception messages. Use the reference to locate the corresponding application log record; share only the reference, stage and three compiler diagnostic fields when asking for help. No compiler/parser logs, private document text, partial PDF or stale fallback is sent or logged. Missing export data returns an actionable 422 in the CP and a generic unavailable response for recipients. Intermediate sources/manifests/PDFs are cleaned in `finally` blocks. Composition has page/input/memory limits. The pipeline shares a 90-second generation/lock budget across letter/CV compilation and composition, below the existing web timeout.
 
+Standalone application CVs are cached in a `cv/` subdirectory for at most 15 minutes, the lifetime of the temporary CV grant they embed. The cache key covers that grant, so a rotated or revoked grant always triggers a new compilation. Each request still passes authorization and receives its own disposable copy.
+
 Old versions are pruned after 30 days when a new version is generated. Administrators should also remove abandoned private work directories after a crashed process and include caches in their secure retention policy. Never expose or copy cache/work directories into public storage or SSG output. Cache reuse never extends recipient authorization.
 
 `ApplicationPdfPostProcessor` runs after composition and before final validation/cache publication. The default does nothing. Future implementations must version behavior/configuration changes, operate only on the private file and throw on failure. After the hook the pipeline only validates/checksums and moves the file. This is an extension point for later work, not QES support.
@@ -60,6 +62,8 @@ uv venv /tmp/portfolio-pdf-venv
 uv pip install --python /tmp/portfolio-pdf-venv/bin/python -r requirements-pdf.txt
 APPLICATION_PDF_PYTHON=/tmp/portfolio-pdf-venv/bin/python STATAMIC_PRO_ENABLED=true php artisan test --compact
 ```
+
+While iterating, run `composer test:fast`: it skips the `pdf` group, whose tests compile real documents with LuaLaTeX. Run `composer test:pdf` once before pushing PDF, CV or application changes; `composer test` still runs everything. Avoid parallel runs in one checkout, because some tests write to `resources/users/roles.yaml` and shared storage.
 
 Keep the existing LuaLaTeX packages/fonts and add German Babel/hyphenation, such as `texlive-lang-german`. Poppler is needed for tests/evidence, not production composition.
 
