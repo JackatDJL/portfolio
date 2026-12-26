@@ -1,5 +1,8 @@
 name: Application PDF integration
 on:
+  # Forward-compatibility check on PHP 8.5; pull requests test the production version only.
+  schedule:
+    - cron: '0 4 * * 1'
   pull_request:
     paths:
       - 'app/**'
@@ -44,7 +47,7 @@ jobs:
   pdf:
     strategy:
       matrix:
-        php-version: ['8.4', '8.5']
+        php-version: ${{ fromJSON(github.event_name == 'pull_request' && '["8.4"]' || '["8.4", "8.5"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
