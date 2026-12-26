@@ -10,6 +10,7 @@ use Statamic\Facades\GlobalSet;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('pdf')]
 class CvSessionAccessTest extends TestCase
 {
     use RefreshDatabase;

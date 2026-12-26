@@ -61,6 +61,8 @@ uv pip install --python /tmp/portfolio-pdf-venv/bin/python -r requirements-pdf.t
 APPLICATION_PDF_PYTHON=/tmp/portfolio-pdf-venv/bin/python STATAMIC_PRO_ENABLED=true php artisan test --compact
 ```
 
+While iterating, run `composer test:fast`: it skips the `pdf` group, whose tests compile real documents with LuaLaTeX. Run `composer test:pdf` once before pushing PDF, CV or application changes; `composer test` still runs everything. Avoid parallel runs in one checkout, because some tests write to `resources/users/roles.yaml` and shared storage.
+
 Keep the existing LuaLaTeX packages/fonts and add German Babel/hyphenation, such as `texlive-lang-german`. Poppler is needed for tests/evidence, not production composition.
 
 Integration tests use synthetic private data and real LuaLaTeX/pypdf output. They cover address coordinates/page bounds, A4 pagination, part order, duplicate named destinations/external URLs, private contacts, permissions/CSRF/scope/expiry/revocation, cache invalidation/integrity/concurrency and redacted failures/post-processing.

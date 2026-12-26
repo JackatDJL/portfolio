@@ -17,6 +17,7 @@ use Symfony\Component\Process\Process;
 use Tests\Support\ApplicationPdfFixture;
 use Tests\TestCase;
 
+#[\PHPUnit\Framework\Attributes\Group('pdf')]
 class ApplicationSignatureWorkflowTest extends TestCase
 {
     use RefreshDatabase;
