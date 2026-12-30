@@ -18,6 +18,18 @@ use Statamic\View\View;
 //    'title' => 'Example'
 // ]);
 
+Route::prefix('embed/portfolio')->name('portfolio-embed.')->withoutMiddleware([
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+])->controller(\App\Http\Controllers\PortfolioEmbedController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/header/{theme}.svg', 'header')->whereIn('theme', ['light', 'dark'])->name('header');
+    Route::get('/project/{slug}/{theme}.svg', 'project')
+        ->whereIn('theme', ['light', 'dark'])->name('project');
+    Route::get('/readme.md', 'readme')->name('readme');
+});
+
 Route::get('/sitemap.xml', [SearchDocumentsController::class, 'sitemap'])->name('sitemap');
 Route::get('/llms.txt', [SearchDocumentsController::class, 'llms'])->name('llms');
 Route::get('/llms-full.txt', [SearchDocumentsController::class, 'llmsFull'])->name('llms.full');

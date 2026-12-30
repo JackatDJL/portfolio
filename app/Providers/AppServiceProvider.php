@@ -118,6 +118,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Nav::extend(function ($nav) {
+            $nav->create(__('Portfolio-Embed'))->section('Tools')->route('portfolio-embed-preview')->icon('file');
             $nav->create('Search Agent Optimization')
                 ->section('Tools')
                 ->route('search-agent-optimization.index')

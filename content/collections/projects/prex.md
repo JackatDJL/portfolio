@@ -1,6 +1,12 @@
 ---
 id: 7242f0d4-c5c8-405c-a548-bac27066c533
 blueprint: project
+embed_enabled: true
+embed_order: 20
+embed_size: compact
+embed_accent: '#93e8ba'
+embed_summary: 'Reserviert freie Ports für parallele lokale Dev-Vorschauen.'
+embed_visual: prex
 title: 'Previewmanager Extended (prex) CLI'
 summary: 'Frameworks sind darauf ausgelegt, nur einen Dev-Server laufen zu lassen. Mit mehreren Projekten gleichzeitig bin ich ständig in dasselbe Problem geraten. Am Ende hatte ich ein handgeschriebenes shell-skript in jedes Projekt kopiert, um Ports zu delegieren. Nun habe ich die Idee in ein CLI umgeschrieben.'
 internship_summary: 'Wenn zwei Dev-Server denselben Port brauchen, lässt sich die zweite Vorschau nicht starten. Aus meinem Shell-Skript habe ich mit Effect.ts das CLI prex entwickelt. Es reserviert freie Ports und übergibt sie an die Startbefehle. So kann ich mehrere Projekte oder Agenten-Sessions parallel prüfen.'

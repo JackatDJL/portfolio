@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(\App\Http\Middleware\FrameProtection::class);
         $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
         $middleware->web(append: [CvAccess::class, AgentContentNegotiation::class]);
         $middleware->validateCsrfTokens(except: [
