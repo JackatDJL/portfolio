@@ -10,6 +10,9 @@ use App\Http\Controllers\PdfCompilerControlController;
 use App\Http\Middleware\ApplicationAccess;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/portfolio-embed', [\App\Http\Controllers\PortfolioEmbedController::class, 'preview'])
+    ->name('portfolio-embed-preview');
+
 Route::get('/search-agent-optimization', [SearchAgentOptimizationController::class, 'index'])
     ->name('search-agent-optimization.index');
 Route::post('/search-agent-optimization', [SearchAgentOptimizationController::class, 'update'])

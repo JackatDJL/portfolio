@@ -2,6 +2,13 @@
 id: 592ac462-1e09-4f35-be25-8308b982fb2b
 published: true
 blueprint: project
+embed_enabled: true
+embed_order: 30
+embed_size: compact
+embed_accent: '#8ab0ef'
+embed_summary: 'Archivierter CLI-Prototyp für die Konfiguration von Codekontext in Browser-Chats.'
+embed_visual: ai-ctx
+embed_repository: 'https://github.com/JackatDJL/ai-ctx'
 title: ai-ctx
 summary: 'Ich baute ai-ctx, um lokalen Codekontext in Browser-Chats zu übernehmen. Das CLI konnte globale und projektbezogene Einstellungen verwalten; Datei- und Workspace-Übergabe blieb offen.'
 project_status: archived

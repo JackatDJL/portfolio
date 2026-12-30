@@ -2,6 +2,13 @@
 id: 4739fabf-5726-4d17-ad72-5a5f574e33cd
 published: true
 blueprint: project
+embed_enabled: true
+embed_order: 10
+embed_size: wide
+embed_accent: '#5adbbd'
+embed_summary: 'Pull Requests aus GitHub, GitLab und Codeberg prüfen und verwalten, direkt im Terminal.'
+embed_visual: prtop
+embed_repository: 'https://github.com/JackatDJL/prtop'
 title: prtop
 summary: 'Ich entwickle prtop, um Pull Requests aus mehreren Git-Forges in einer tastaturbedienbaren Terminaloberfläche zu prüfen und zu verwalten.'
 project_status: active

@@ -208,3 +208,64 @@ tabs:
         fields:
           -
             import: seo
+  embed:
+    display: Portfolio-Embed
+    sections:
+      -
+        fields:
+          -
+            handle: embed_enabled
+            field:
+              type: toggle
+              display: Öffentliches Embed erlauben
+              default: false
+          -
+            handle: embed_order
+            field:
+              type: integer
+              display: Reihenfolge
+              validate: 'nullable|integer'
+          -
+            handle: embed_size
+            field:
+              type: select
+              display: Kartengröße
+              options:
+                compact: Kompakt
+                wide: Breit
+          -
+            handle: embed_accent
+            field:
+              type: text
+              display: Akzentfarbe (Hex)
+              placeholder: '#5adbbd'
+              validate: 'nullable|regex:/^#[0-9a-fA-F]{6}$/'
+          -
+            handle: embed_summary
+            field:
+              type: textarea
+              display: Kurzbeschreibung
+              localizable: true
+          -
+            handle: embed_visual
+            field:
+              type: select
+              display: Produktdemo
+              options:
+                image: Projektbild
+                prtop: prtop · CI-Status
+                prex: Prex · Portvergabe
+                ai-ctx: ai-ctx · Konfiguration
+          -
+            handle: embed_image
+            field:
+              type: assets
+              container: assets
+              max_files: 1
+              display: Alternatives öffentliches Projektbild
+          -
+            handle: embed_repository
+            field:
+              type: text
+              display: Öffentliches GitHub-Repository
+              validate: 'nullable|url:https'
